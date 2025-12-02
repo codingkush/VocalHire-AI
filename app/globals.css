@@ -1,0 +1,892 @@
+  @tailwind base;
+  @tailwind components;
+  @tailwind utilities;
+
+  @layer base {
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 0 0% 3.9%;
+
+      --card: 0 0% 100%;
+      --card-foreground: 0 0% 3.9%;
+
+      --popover: 0 0% 100%;
+      --popover-foreground: 0 0% 3.9%;
+
+      --primary: 0 0% 9%;
+      --primary-foreground: 0 0% 98%;
+
+      --secondary: 0 0% 96.1%;
+      --secondary-foreground: 0 0% 9%;
+
+      --muted: 0 0% 96.1%;
+      --muted-foreground: 0 0% 45.1%;
+
+      --accent: 0 0% 96.1%;
+      --accent-foreground: 0 0% 9%;
+
+      --destructive: 0 84.2% 60.2%;
+      --destructive-foreground: 0 0% 98%;
+
+      --border: 0 0% 89.8%;
+      --input: 0 0% 89.8%;
+      --ring: 0 0% 3.9%;
+
+      --radius: 0.5rem;
+    }
+
+    /* Ensure dark mode tokens override any later :root resets in this file.
+       This block mirrors the base dark tokens and must come after the
+       component-level :root so the cascade applies correctly. */
+    .dark {
+      --background: 0 0% 3.9%;
+      --foreground: 0 0% 98%;
+
+      --card: 0 0% 3.9%;
+      --card-foreground: 0 0% 98%;
+
+      --popover: 0 0% 3.9%;
+      --popover-foreground: 0 0% 98%;
+
+      --primary: 0 0% 98%;
+      --primary-foreground: 0 0% 9%;
+
+      --secondary: 0 0% 14.9%;
+      --secondary-foreground: 0 0% 98%;
+
+      --muted: 0 0% 14.9%;
+      --muted-foreground: 0 0% 63.9%;
+
+      --accent: 0 0% 14.9%;
+      --accent-foreground: 0 0% 98%;
+
+      --destructive: 0 62.8% 30.6%;
+      --destructive-foreground: 0 0% 98%;
+
+      --border: 0 0% 14.9%;
+      --input: 0 0% 14.9%;
+      --ring: 0 0% 83.1%;
+    }
+
+    .dark {
+      --background: 0 0% 3.9%;
+      --foreground: 0 0% 98%;
+
+      --card: 0 0% 3.9%;
+      --card-foreground: 0 0% 98%;
+
+      --popover: 0 0% 3.9%;
+      --popover-foreground: 0 0% 98%;
+
+      --primary: 0 0% 98%;
+      --primary-foreground: 0 0% 9%;
+
+      --secondary: 0 0% 14.9%;
+      --secondary-foreground: 0 0% 98%;
+
+      --muted: 0 0% 14.9%;
+      --muted-foreground: 0 0% 63.9%;
+
+      --accent: 0 0% 14.9%;
+      --accent-foreground: 0 0% 98%;
+
+      --destructive: 0 62.8% 30.6%;
+      --destructive-foreground: 0 0% 98%;
+
+      --border: 0 0% 14.9%;
+      --input: 0 0% 14.9%;
+      --ring: 0 0% 83.1%;
+    }
+  }
+
+  @layer base {
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+    }
+  }
+
+  /* Design tokens and enhanced card styles for a gorgeous dashboard */
+  @layer components {
+    :root {
+      /* Purple → Pink theme tokens (light mode) */
+      --accent-1: 275 78% 56%; /* purple */
+      --accent-2: 330 85% 62%; /* hot pink */
+      --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.03);
+      --card-shadow: 0 10px 30px rgba(124,58,237,0.08); /* soft purple shadow */
+      --card-shadow-2: 0 24px 48px rgba(124,58,237,0.18);
+
+      /* Theme colors (hsl triples used by tailwind color helpers via --var) */
+      --background: 0 0% 100%;
+      --foreground: 230 8% 12%;
+
+      --card: 0 0% 100%;
+      --card-foreground: 230 8% 12%;
+
+      --popover: 0 0% 100%;
+      --popover-foreground: 230 8% 12%;
+
+      --primary: 275 78% 56%;
+      --primary-foreground: 0 0% 100%;
+
+      --secondary: 275 20% 96%;
+      --secondary-foreground: 230 8% 12%;
+
+      --muted: 0 0% 96.1%;
+      --muted-foreground: 230 8% 54%;
+
+      --accent: 275 78% 56%;
+      --accent-foreground: 0 0% 100%;
+
+      --destructive: 340 85% 55%;
+      --destructive-foreground: 0 0% 100%;
+
+      --border: 240 10% 94%;
+      --input: 240 10% 94%;
+      --ring: 275 78% 56%;
+
+      --radius: 0.5rem;
+    }
+
+    .fancy-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      border: 1px solid hsl(var(--border));
+      /* subtle tinted surface to separate from white background */
+      background: linear-gradient(180deg, hsl(var(--card) / 0.98), hsl(var(--card) / 0.96));
+      color: hsl(var(--card-foreground));
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.02), transparent), linear-gradient(180deg, hsl(var(--card) / 0.98), hsl(var(--card) / 0.96));
+      box-shadow: var(--card-shadow);
+      transition: transform .28s cubic-bezier(.2,.9,.3,1), box-shadow .28s, border-color .2s;
+      transform: translateZ(0);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    .fancy-card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(90deg, hsl(var(--accent-1) / 0.95), hsl(var(--accent-2) / 0.9));
+      filter: blur(18px);
+      opacity: 0.16;
+      z-index: 0;
+      transition: opacity .35s, transform .35s;
+      border-radius: inherit;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .fancy-card > * { position: relative; z-index: 1; }
+
+    .fancy-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: var(--card-shadow-2);
+      border-color: hsl(var(--accent-1) / 0.3);
+    }
+
+    /* Page-scoped override: disable hover lift for pages that require stable layout
+       e.g., interview flow where shifting cards cause layout pop. Use a wrapper
+       with class `no-fancy-hover` on the page to opt-out of the hover transform. */
+    .no-fancy-hover .fancy-card:hover {
+      transform: none;
+      box-shadow: var(--card-shadow);
+      border-color: hsl(var(--border));
+    }
+
+    .fancy-card:focus-within {
+      box-shadow: 0 6px 24px rgba(124,58,237,0.12);
+      outline: 2px solid hsl(var(--ring));
+      outline-offset: 2px;
+    }
+
+    /* Subtle header accent inside card */
+    .fancy-card .card-accent {
+      height: 4px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, hsl(var(--accent-1)), hsl(var(--accent-2)));
+      margin-bottom: 0.75rem;
+      opacity: 0.95;
+    }
+
+    .dark .fancy-card::before { opacity: 0.14; }
+    .dark .fancy-card { background-image: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04)); }
+
+    /* Feature card: slightly darker purple→orange→pink gradient that stays the same on hover */
+    .feature-card {
+      background-image: linear-gradient(135deg,
+        rgba(139,92,246,0.14) 0%, /* purple */
+        rgba(249,115,22,0.10) 45%, /* orange */
+        rgba(236,72,153,0.12) 100% /* pink */
+      );
+      background-color: hsl(275 78% 92%);
+      color: hsl(var(--foreground));
+    }
+
+    .feature-card h3, .feature-card p {
+      position: relative; z-index: 1;
+    }
+
+    /* Prevent hover from changing background for feature cards */
+    .feature-card:hover, .feature-card:focus {
+      background-image: linear-gradient(135deg, rgba(139,92,246,0.14), rgba(236,72,153,0.12));
+    }
+
+    /* Testimonial card variant: keep surface neutral and remove the colorful glow overlay
+       The fancy-card ::before shimmer can interact with page backgrounds and produce
+       unwanted teal/blue-green shifts on some backgrounds — disable it for testimonials */
+    .testimonial-card {
+      background-color: hsl(var(--card));
+      color: hsl(var(--card-foreground));
+      border-color: hsl(275 78% 96% / 0.6);
+      /* color-matched border and shadow */
+      border-width: 1px;
+      border-style: solid;
+  /* cyan-tinted border and shadow */
+  border-color: rgba(34,211,238,0.22) !important;
+  box-shadow: 0 10px 30px rgba(34,211,238,0.10), 0 2px 6px rgba(0,0,0,0.04) !important;
+      /* ensure any background-image stays subtle */
+      background-image: linear-gradient(180deg, hsl(var(--card) / 0.98), hsl(var(--card) / 0.96));
+    }
+
+    .testimonial-card::before {
+      /* Stronger but still pleasant green wash for light mode */
+      content: "";
+      position: absolute;
+      inset: -3px;
+      background: linear-gradient(90deg,
+        rgba(91, 241, 211, 0.92) 0%,   /* vivid green */
+        rgba(47, 242, 219, 0.963) 100% /* softer lime */
+      );
+      filter: blur(22px);
+      opacity: 0.28; /* increased visibility */
+      z-index: 0;
+      transition: opacity .18s, transform .18s;
+      border-radius: inherit;
+      mix-blend-mode: multiply; /* stronger visible tint */
+      pointer-events: none;
+    }
+
+    .testimonial-card p {
+      color: hsl(var(--muted-foreground));
+    }
+
+    .testimonial-card h4 {
+      color: hsl(var(--primary));
+      font-weight: 600;
+    }
+
+    .dark .testimonial-card {
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.04));
+  border-color: rgba(6,182,212,0.20) !important;
+  /* dark-mode color-tinted border and shadow (cyan) */
+  box-shadow: 0 14px 40px rgba(6,182,212,0.14), 0 2px 6px rgba(0,0,0,0.22) !important;
+    }
+
+    /* Ensure hover/focus use green shadow instead of fancy-card purple */
+    .testimonial-card:hover, .testimonial-card:focus-within {
+      transform: translateY(-4px);
+  box-shadow: 0 18px 50px rgba(34,211,238,0.16), 0 4px 10px rgba(0,0,0,0.06) !important;
+  border-color: rgba(34,211,238,0.28) !important;
+    }
+
+    /* Make sure the fancy-card base purple glow doesn't peek through */
+    .testimonial-card::before {
+      /* keep the green wash we already set, but ensure it stacks above purple */
+      z-index: 0;
+    }
+
+    /* Dark-mode variant: slightly richer pastel but tuned for dark surfaces */
+    .dark .testimonial-card::before {
+      /* Dark-mode: stronger green wash for visibility */
+      background: linear-gradient(90deg,
+        rgba(16,185,129,0.94) 0%,  /* vivid green */
+        rgba(86,200,150,0.90) 100% /* vivid mint */
+      );
+      filter: blur(26px);
+      opacity: 0.56; /* stronger visibility in dark mode */
+      mix-blend-mode: multiply;
+    }
+    
+    /* Navigation link styles (header/navbar) */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-link {
+      position: relative;
+      display: inline-block;
+      color: inherit;
+      padding: 0.25rem 0;
+      transition: color .18s ease, transform .18s ease;
+      cursor: pointer;
+      font-weight: 500;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animated underline using a pseudo-element so we don't shift layout */
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      bottom: -6px;
+      height: 2px;
+      width: 60%;
+      background: linear-gradient(90deg, hsl(var(--accent-1)), hsl(var(--accent-2)));
+      border-radius: 9999px;
+      transform-origin: center;
+      transition: transform .22s cubic-bezier(.2,.9,.3,1), opacity .18s ease;
+      opacity: 0;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus {
+      color: hsl(var(--primary));
+      transform: translateY(-2px);
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus::after,
+    .nav-link.active::after {
+      transform: translateX(-50%) scaleX(1);
+      opacity: 1;
+    }
+
+    .nav-link.active {
+      color: hsl(var(--primary));
+      font-weight: 600;
+    }
+
+    .nav-link:focus-visible {
+      outline: 3px solid hsl(var(--ring) / 0.9);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+  }
+
+  /* Gradient border utilities for Add New cards */
+  .gradient-border-light {
+    /* interior uses white in light, but a dark padding-box is provided via .dark override below */
+    background: linear-gradient(white, white) padding-box, linear-gradient(90deg, #a855f7, #ec4899, #ff9966) border-box;
+    border: 2px solid transparent;
+    transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  /* On hover in light mode keep the colored gradient border, add a subtle purple-pink glow and gentle lift */
+  .gradient-border-light:hover {
+    /* preserve the layered gradient border while keeping the interior white */
+    background: linear-gradient(white, white) padding-box, linear-gradient(90deg, #ff5e62, #a855f7, #ff9966) border-box;
+    box-shadow: 0 4px 20px rgba(168,85,247,0.25);
+    transform: translateZ(0) scale(1.02);
+  }
+
+  .gradient-border-dark {
+    background: linear-gradient(rgba(13,11,17,0.45), rgba(13,11,17,0.45)) padding-box, linear-gradient(90deg, #a855f7, #ec4899, #ff9966) border-box;
+    border: 2px solid transparent;
+    transition: box-shadow .18s ease, transform .18s ease;
+  }
+
+  /* Dark mode: keep gradient border and apply the subtle purple-pink glow on hover */
+  .gradient-border-dark:hover {
+    box-shadow: 0 4px 20px rgba(168,85,247,0.25);
+    transform: translateZ(0) scale(1.02);
+  }
+
+  /* Ensure the light gradient-border adapts to dark surfaces without exposing a white interior */
+  .dark .gradient-border-light {
+    background: linear-gradient(rgba(13,11,17,0.45), rgba(13,11,17,0.45)) padding-box, linear-gradient(90deg, #a855f7, #ec4899, #ff9966) border-box;
+  }
+
+  /* Accordion visual accents: refined styling for a soft premium look */
+  .accordion-item {
+    border: 1px solid rgba(91,33,182,0.08); /* very light purple border */
+    position: relative;
+    overflow: visible;
+    border-radius: 12px; /* larger radius for a softer look */
+    background: linear-gradient(180deg, rgba(228,217,255,0.55), rgba(255,255,255,0.88));
+    box-shadow: 0 6px 18px rgba(91,33,182,0.04); /* subtle elevation */
+    transition: box-shadow .22s ease, transform .18s ease, border-color .18s ease;
+  }
+
+  .accordion-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(91,33,182,0.06);
+  }
+
+  .accordion-trigger {
+    position: relative;
+    padding-left: 1.25rem; /* leave room for accent */
+    padding-right: 1rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .accordion-trigger::before {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 8px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #a855f7, #ec4899); /* purple -> pink */
+    box-shadow: 0 6px 18px rgba(168,85,247,0.08);
+    transition: transform .2s ease, opacity .18s ease, background .25s ease;
+    transform-origin: center;
+  }
+
+  /* When the trigger is open, make the accent a touch brighter */
+  .accordion-trigger[data-state="open"]::before {
+    transform: scaleY(1.06);
+    box-shadow: 0 10px 30px rgba(168,85,247,0.12);
+    background: linear-gradient(180deg, #8b5cf6, #f472b6); /* purple -> pink */
+  }
+
+  /* Tint the content area when open so the answer visually separates from the question */
+  .accordion-content[data-state="open"] {
+    background: linear-gradient(180deg, rgba(139,92,246,0.03), rgba(236,72,153,0.03));
+    border-top: 1px solid rgba(139,92,246,0.06);
+  }
+
+  /* Dark mode adjustments for stronger contrast */
+  .dark .accordion-trigger::before {
+    box-shadow: 0 8px 28px rgba(124,58,237,0.18);
+  }
+
+  .dark .accordion-trigger[data-state="open"]::before {
+    background: linear-gradient(180deg, #8b5cf6, #f472b6);
+  }
+
+  /* Premium question card styles -------------------------------------------------- */
+  .premium-question-card {
+    border-radius: 16px;
+    /* layered border: interior is padding-box, border is gradient border-box */
+    --premium-grad: 90deg, #ff9966, #ff5e62, #a855f7;
+    /* base state: muted gradient ring so hover/active can feel more prominent */
+    background: linear-gradient( rgba(255,255,255,0.88), rgba(255,255,255,0.84) ) padding-box,
+                linear-gradient(var(--premium-grad)) border-box;
+    border: 2px solid transparent; /* 2px gradient ring */
+    padding: 2px; /* space for the 2px gradient ring */
+    transition: box-shadow .28s cubic-bezier(.2,.9,.3,1), transform .22s ease, background .25s ease, border-color .25s ease;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .premium-question-card > .card-inner {
+    border-radius: 14px; /* inner slightly smaller so outer 2px border is visible */
+    padding: 1.25rem; /* increased spacing for readability */
+    /* neutral interior: light mode soft white, dark mode handled below */
+    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.78));
+    box-shadow: inset 0 -6px 18px rgba(0,0,0,0.03), 0 6px 18px rgba(10,10,10,0.03);
+    transition: background .25s ease, box-shadow .25s ease, transform .2s ease;
+  }
+
+  /* hover: soft glow and gentle lift */
+  .premium-question-card:hover {
+    transform: translateY(-2px);
+    /* subtle glow matching the gradient tones */
+    box-shadow: 0 14px 38px rgba(168,85,247,0.10), 0 8px 26px rgba(255,149,102,0.05);
+    /* intensify border gradient on hover */
+    background: linear-gradient( rgba(255,255,255,0.88), rgba(255,255,255,0.84) ) padding-box,
+                linear-gradient(var(--premium-grad)) border-box;
+  }
+
+  /* active/expanded state: brighter border and faint inner shadow for depth */
+  .premium-question-card.active {
+    background: linear-gradient( rgba(255,255,255,0.92), rgba(255,255,255,0.88) ) padding-box,
+                linear-gradient(var(--premium-grad)) border-box;
+    box-shadow: 0 18px 50px rgba(168,85,247,0.12), 0 8px 30px rgba(99,102,241,0.07);
+  }
+
+  .premium-question-card.active > .card-inner {
+    background: linear-gradient(180deg, rgba(255,153,102,0.04), rgba(168,85,247,0.03));
+    box-shadow: inset 0 6px 24px rgba(0,0,0,0.06), 0 6px 18px rgba(0,0,0,0.02);
+  }
+
+  /* title gradient text */
+  .premium-question-title {
+    background: linear-gradient(90deg, #ff9966, #ec4899, #a855f7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 700;
+  }
+
+  /* Dark mode adjustments */
+  .dark .premium-question-card {
+    background: linear-gradient(rgba(6,6,8,0.45), rgba(8,7,12,0.45)) padding-box,
+                linear-gradient(var(--premium-grad)) border-box;
+  }
+  /* Ensure floating cards are centered and have a sensible max width */
+  .premium-question-card {
+    width: 100%;
+    max-width: 920px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  @media (min-width: 768px) {
+    .premium-question-card > .card-inner {
+      padding: 1.5rem 2rem; /* more horizontal space on larger viewports */
+    }
+    .premium-question-card { margin-bottom: 2rem; }
+  }
+  .dark .premium-question-card > .card-inner {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.12));
+    box-shadow: inset 0 -6px 18px rgba(0,0,0,0.18), 0 6px 18px rgba(0,0,0,0.4);
+  }
+  .dark .premium-question-card:hover {
+    box-shadow: 0 14px 38px rgba(168,85,247,0.12), 0 6px 20px rgba(59,130,246,0.06);
+  }
+
+  /* Unified Go Home button styles (premium hover + glow) */
+  .go-home-btn {
+    border-radius: 12px;
+    transition: background .35s ease, box-shadow .35s ease, transform .35s ease;
+    color: #fff !important;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.18);
+  }
+
+  .go-home-btn:hover,
+  .go-home-btn:focus {
+    background: linear-gradient(90deg, #ff9966, #ff5e62, #a855f7) !important;
+    box-shadow: 0 12px 36px rgba(168,85,247,0.12), 0 6px 18px rgba(255,153,102,0.06) !important;
+    transform: translateY(-1px);
+    color: #fff !important;
+  }
+
+  /* Make accordion triggers inside premium cards show a thin gradient border on hover
+     and a subtle gradient overlay background for cohesion with the Go Home button. */
+  .premium-question-card .accordion-trigger {
+    position: relative;
+    border-radius: 10px;
+    transition: background .28s ease, box-shadow .28s ease, transform .2s ease;
+    overflow: visible;
+  }
+
+  /* gradient ring pseudo-element for a thin border effect on hover */
+  .premium-question-card .accordion-trigger::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(transparent, transparent) padding-box,
+                linear-gradient(var(--premium-grad)) border-box;
+    border: 1px solid transparent;
+    opacity: 0;
+    transition: opacity .22s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .premium-question-card .accordion-trigger > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .premium-question-card:hover .accordion-trigger::before,
+  .premium-question-card .accordion-trigger:hover::before,
+  .premium-question-card .accordion-trigger:focus::before {
+    opacity: 1;
+  }
+
+  /* subtle overlay for trigger on hover (light mode) */
+  .premium-question-card .accordion-trigger:hover,
+  .premium-question-card .accordion-trigger:focus {
+    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.78));
+  }
+
+  /* Dark-mode hover overlay for accordion triggers */
+  .dark .premium-question-card .accordion-trigger:hover,
+  .dark .premium-question-card .accordion-trigger:focus {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+  }
+
+  /* ensure transitions are smooth for collapsible content */
+  .premium-question-card .collapsible-content {
+    transition: max-height .32s ease, opacity .25s ease, transform .28s ease;
+    overflow: hidden;
+  }
+
+  /* Ensure expanded answer/content inside a question card remains neutral
+     — the gradient border should highlight the question item only. This
+     targets common patterns (Radix AccordionContent, prose answers or any
+     element with class `answer-box` or `expanded-content`). We force a
+     neutral background and remove inner shadows so the answer content
+     reads clearly and does not inherit the colorful treatment. */
+  .premium-question-card .accordion-content,
+  .premium-question-card .answer-box,
+  .premium-question-card .expanded-content,
+  .premium-question-card .prose,
+  .premium-question-card .collapsible-content > * {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    color: inherit !important;
+  }
+
+  /* Keep the gradient ring and hover lift on the card wrapper only. When
+     a question is expanded (active), the card retains its border but the
+     expanded area remains visually neutral. */
+  .premium-question-card:hover > .card-inner,
+  .premium-question-card.active > .card-inner {
+    /* ensure inner area doesn't pick up an extra colorful background */
+    /* keep inner area neutral so triggers/content inside remain readable */
+    background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.88));
+  }
+
+  /* Remove the white hover/background from inner triggers inside premium cards.
+     The outer `.premium-question-card` keeps the hover lift/glow; the inner
+     trigger should stay visually neutral so the gradient ring is the main cue. */
+  .premium-question-card .premium-collapsible-trigger {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .premium-question-card .premium-collapsible-trigger:hover,
+  .premium-question-card .premium-collapsible-trigger:focus {
+    /* Match the Go Home button gradient (purple → indigo → blue) subtly on hover.
+       Use low opacity so the trigger feels highlighted but not overpowering. */
+    background: linear-gradient(90deg, rgba(168,85,247,0.10), rgba(99,102,241,0.09), rgba(59,130,246,0.09)) !important;
+    box-shadow: none !important;
+  }
+
+  /* Strong overrides for Radix AccordionTrigger inside premium cards.
+     Radix's trigger uses utility classes that may set hover backgrounds
+     (e.g. `hover:bg-secondary`). We forcibly neutralize those when the
+     trigger is located inside a `.premium-question-card`. */
+  .premium-question-card .accordion-trigger,
+  .premium-question-card .accordion-trigger:hover,
+  .premium-question-card .accordion-trigger:focus,
+  .premium-question-card .accordion-trigger:active {
+    /* keep transparent by default but allow hover gradient via the :hover rule below */
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Also ensure any inner button/container inside the trigger doesn't
+     introduce a white fill on hover (common when using nested bg-* classes). */
+  .premium-question-card .accordion-trigger * {
+    background: transparent !important;
+  }
+
+  /* On hover/focus, show a subtle purple→blue gradient on Radix triggers inside
+     premium cards. Use low opacity in light mode and slightly higher in dark. */
+  .premium-question-card .accordion-trigger:hover,
+  .premium-question-card .accordion-trigger:focus {
+    /* Same subtle Go Home gradient for Radix triggers inside premium cards */
+    background: linear-gradient(90deg, rgba(168,85,247,0.10), rgba(99,102,241,0.09), rgba(59,130,246,0.09)) !important;
+  }
+
+  .dark .premium-question-card .premium-collapsible-trigger:hover,
+  .dark .premium-question-card .premium-collapsible-trigger:focus,
+  .dark .premium-question-card .accordion-trigger:hover,
+  .dark .premium-question-card .accordion-trigger:focus {
+    /* Slightly stronger in dark mode for contrast */
+    background: linear-gradient(90deg, rgba(168,85,247,0.16), rgba(99,102,241,0.14), rgba(59,130,246,0.14)) !important;
+  }
+
+  /* When an accordion trigger is open, tint the question text to the accent
+     color (purple/pink) so the question and answer are visually distinct.
+     We use --accent-2 to avoid relying on --primary which may be inverted in
+     some dark-mode token blocks. Use !important to override utility classes. */
+  .accordion-trigger[data-state="open"] {
+    color: hsl(var(--accent-2)) !important;
+  }
+
+  /* Reinforce in dark mode as well */
+  .dark .accordion-trigger[data-state="open"] {
+    color: hsl(var(--accent-2)) !important;
+  }
+
+  /* Final dark-mode overrides (placed after component :root to ensure cascade wins)
+     This ensures --background and other tokens are correctly set when `.dark` is present. */
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+  }
+
+  /* Dark-mode: Improved premium question card (Interview Questions) visuals */
+  .dark .premium-question-card {
+    /* darker surface to separate from page background while keeping a soft tint */
+    background: linear-gradient(180deg, rgba(8,6,16,0.80), rgba(12,10,24,0.70)) padding-box,
+                linear-gradient(90deg, #4b1f84, #7c3aed, #be185d) border-box;
+    border: 1px solid rgba(124,58,237,0.12); /* soft neon border */
+    box-shadow: 0 10px 30px rgba(2,6,23,0.6), 0 6px 18px rgba(91,33,182,0.06);
+    border-radius: 12px;
+    transition: box-shadow .22s ease, transform .18s ease, border-color .18s ease, background .2s ease;
+  }
+
+  .dark .premium-question-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px rgba(2,6,23,0.72), 0 8px 26px rgba(91,33,182,0.08);
+  }
+
+  .dark .premium-question-card > .card-inner {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(6,6,10,0.40));
+    box-shadow: inset 0 -6px 18px rgba(0,0,0,0.35);
+    border-radius: 10px;
+    padding: 1rem;
+    color: rgba(230,230,250,0.95);
+  }
+
+  /* Make the accordion content area in dark mode a clear, readable dark-gray box */
+  .dark .premium-question-card .accordion-content,
+  .dark .premium-question-card .accordion-content[data-state="open"] {
+    background: #0b1220 !important; /* deep but not pure black */
+    color: rgba(230,230,250,0.95) !important; /* gentle off-white */
+    padding: 1rem !important;
+    border-top: 1px solid rgba(124,58,237,0.06) !important;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.6) !important;
+    border-radius: 8px;
+  }
+
+  /* Prevent hover from turning question text bright pink; keep it readable */
+  .dark .premium-question-card .accordion-trigger,
+  .dark .premium-question-card .accordion-trigger:hover,
+  .dark .premium-question-card .accordion-trigger:focus,
+  .dark .accordion-trigger[data-state="open"] {
+    color: rgba(230,230,250,0.95) !important; /* consistent readable text */
+    text-shadow: none !important;
+  }
+
+  /* Make the vertical gradient indicator slightly darker in dark mode for contrast */
+  .dark .accordion-trigger::before {
+    background: linear-gradient(180deg, #6d28d9, #c026d3); /* darker purple -> magenta */
+    box-shadow: 0 8px 24px rgba(99,102,241,0.06);
+  }
+
+  .dark .accordion-trigger[data-state="open"]::before {
+    background: linear-gradient(180deg, #5b21b6, #db2777);
+    box-shadow: 0 10px 32px rgba(219,39,119,0.10);
+  }
+
+  /* Ensure any force-transparent rules are overridden in dark mode for readability */
+  .dark .premium-question-card .accordion-content,
+  .dark .premium-question-card .answer-box,
+  .dark .premium-question-card .expanded-content {
+    background: #0b1220 !important;
+    color: rgba(230,230,250,0.95) !important;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.6) !important;
+    border: none !important;
+  }
+
+  /* Improve typography heading contrast in dark mode so prose content is readable
+     (applies to Tailwind Typography `.prose` and `.prose-slate` containers) */
+  .dark .prose h1,
+  .dark .prose h2,
+  .dark .prose h3,
+  .dark .prose h4,
+  .dark .prose h5,
+  .dark .prose h6,
+  .dark .prose-slate h1,
+  .dark .prose-slate h2,
+  .dark .prose-slate h3,
+  .dark .prose-slate h4,
+  .dark .prose-slate h5,
+  .dark .prose-slate h6 {
+    color: #FBBF24 !important; /* Tailwind yellow-400 — high contrast on dark backgrounds */
+  }
+
+  /* Slightly warmer yellow for bold/strong text inside prose in dark mode */
+  .dark .prose strong,
+  .dark .prose-slate strong {
+    color: #F59E0B !important; /* yellow-500 */
+  }
+
+/* KushG latest update*/
+
+/* .prose p {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose ol, .prose ul {
+  margin-left: 1.25rem;
+  padding-left: 1rem;
+}
+
+.prose pre {
+  background-color: #1e1e1e;
+  border-radius: 0.5rem;
+}
+
+.prose code {
+  font-family: "Fira Code", monospace;
+} */
+
+
+
+
+
+/* -------- Question & Answer Formatting -------- */
+.prose pre {
+  background-color: #1e1e1e;
+  color: #f8f8f2;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  overflow-x: auto;
+}
+
+.prose code {
+  background-color: #f3f4f6;
+  color: #111827;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.prose strong {
+  color: #111827;
+  font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+  margin-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.prose p {
+  margin-bottom: 0.75rem;
+}
