@@ -1,3 +1,4 @@
+import SpotlightCard from "@/app/_components/SpotlightCard";
 import AddNewInterview from "./_components/AddNewInterview";
 import PracticeGreeting from "./_components/PracticeGreeting";
 import SavedPracticeList from "./_components/SavedPracticeList";
@@ -22,10 +23,10 @@ export default function Dashboard() {
           <Link className="vh-quiet-link" href="/dashboard/howit">View guide</Link>
         </div>
       </section>
-      <section className="vh-panel vh-example-set">
+      <SpotlightCard as="section" className="vh-panel vh-example-set">
         <div><h2 className="vh-section-title">Have an interview coming up?</h2><p className="vh-muted">Make time for a mock interview before the real one.</p></div>
         <Link className="vh-secondary" href="/dashboard/reminder"><CalendarPlus size={17} aria-hidden /> Set a practice reminder</Link>
-      </section>
+      </SpotlightCard>
       <SavedPracticeList kind="interview" />
     </main>
   );

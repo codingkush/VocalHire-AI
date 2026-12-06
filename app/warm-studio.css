@@ -73,7 +73,7 @@
 .vh-contact textarea { resize: vertical; }
 .vh-contact-submit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .875rem; }
 .vh-workspace { min-height: 100svh; }
-.vh-appbar { border-bottom: 1px solid var(--vh-line); background: var(--vh-panel); }
+.vh-appbar { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--vh-line); background: var(--vh-panel); }
 .vh-appbar-inner { width: min(1180px, calc(100% - 48px)); min-height: 68px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .vh-appbar nav, .vh-account { display: flex; align-items: center; gap: 7px; }
 .vh-appbar nav a { padding: 7px 10px; border-radius: 8px; font-size: .875rem; color: var(--vh-muted); font-weight: 600; white-space: nowrap; }
@@ -126,7 +126,9 @@
   .vh-appbar-inner, .vh-workspace-content { width: calc(100% - 28px); }
 }
 .vh-camera { width: min(100%, 360px); max-height: 210px; object-fit: cover; border-radius: 12px; margin-top: 16px; }
-.vh-dialog { background: var(--vh-panel); color: var(--vh-ink); border-color: var(--vh-line); max-height: calc(100svh - 28px); overflow-y: auto; }
+.vh-dialog-backdrop { background-color: rgb(25 20 16 / .40); }
+.dark .vh-dialog-backdrop { background-color: rgb(12 15 16 / .62); }
+.vh-dialog { width: calc(100% - 28px); border-radius: 16px; background: var(--vh-panel); color: var(--vh-ink); border-color: var(--vh-line); max-height: calc(100svh - 28px); overflow-y: auto; }
 .vh-dialog :is(input, textarea, select) { background: var(--vh-paper); color: var(--vh-ink); border-color: var(--vh-line); }
 .vh-dialog button[type="submit"] { background: var(--vh-accent); color: var(--vh-on-accent); }
 .vh-dialog button[type="submit"]:not(:disabled):active { filter: brightness(.87); }
@@ -191,7 +193,7 @@
   .vh-theme :where([data-state="open"], [data-state="closed"]) { animation-duration: 0ms; }
 }
 /* Quiet, cooler workspace surfaces keep the public Warm Studio identity in the accent. */
-.dark .vh-workspace {
+.dark :is(.vh-workspace, .vh-dialog) {
   --vh-paper: #212426;
   --vh-panel: #292d2f;
   --vh-soft: #303638;
@@ -237,7 +239,8 @@
 .vh-tour-progress::-webkit-progress-value { background: var(--vh-accent); border-radius: 10px; }
 .vh-tour-actions { margin-top: 6px; }
 .vh-guide-grid, .vh-plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
-.vh-guide-step { --spot-color: color-mix(in srgb, var(--vh-accent) 16%, transparent); display: flex; gap: 14px; align-items: flex-start; }
+.vh-guide-step, .vh-plan, .vh-example-set { --spot-color: color-mix(in srgb, var(--vh-accent) 16%, transparent); }
+.vh-guide-step { display: flex; gap: 14px; align-items: flex-start; }
 .vh-guide-step .vh-icon { flex: none; transition: transform var(--vh-motion), background-color var(--vh-motion); }
 .vh-guide-step .vh-section-title { margin-bottom: 5px; }
 .vh-plan { display: grid; gap: 12px; justify-items: start; }
@@ -309,7 +312,6 @@
   .vh-guide-step:hover .vh-icon { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vh-guide-step::before { display: none; }
   .vh-placeholder i { animation: none; }
   .vh-snow { display: none; }
   .vh-practice-card:hover, .vh-example-set:hover, .vh-plan:hover, .vh-guide-step:hover { transform: none; }

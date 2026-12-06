@@ -260,7 +260,7 @@ const AddNewInterview = () => {
 
 
       <Dialog open={openDialog} onOpenChange={changeOpen}>
-        <DialogContent className="vh-theme vh-dialog max-w-2xl">
+        <DialogContent className="vh-theme vh-dialog max-w-2xl" overlayClassName="vh-dialog-backdrop">
           <DialogHeader>
             <DialogTitle className="text-2xl">
               Tell us more about your job interview

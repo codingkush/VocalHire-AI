@@ -112,7 +112,7 @@ const AddQuestions = () => {
 
 
       <Dialog open={openDailog} onOpenChange={setOpenDialog}>
-        <DialogContent className="vh-theme vh-dialog ">
+        <DialogContent className="vh-theme vh-dialog " overlayClassName="vh-dialog-backdrop">
           <DialogHeader>
             <DialogTitle>Create a question set</DialogTitle>
             <DialogDescription>Choose what you want to practice for your target role.</DialogDescription>

@@ -3,7 +3,7 @@
 import styles from "./landing.module.css";
 
 // Lightweight adaptation of the React Bits Spotlight Card interaction.
-export default function SpotlightCard({ as: Element = "div", children, className = "" }) {
+export default function SpotlightCard({ as: Element = "div", children, className = "", ...props }) {
   function moveSpotlight(event) {
     if (event.pointerType === "touch") return;
     const card = event.currentTarget;
@@ -13,7 +13,7 @@ export default function SpotlightCard({ as: Element = "div", children, className
   }
 
   return (
-    <Element className={`${styles.spotlight} ${className}`} onPointerMove={moveSpotlight}>
+    <Element {...props} className={`${styles.spotlight} ${className}`} onPointerMove={moveSpotlight}>
       {children}
     </Element>
   );
