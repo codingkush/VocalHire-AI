@@ -1,79 +1,32 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { UserButton, useUser } from "@clerk/nextjs";
-import { db } from "@/utils/db";
-import { MockInterview } from "@/utils/schema";
-import { eq, desc } from "drizzle-orm";
 import AddNewInterview from "./_components/AddNewInterview";
-import InterviewList from "./_components/InterviewList";
+import PracticeGreeting from "./_components/PracticeGreeting";
+import SavedPracticeList from "./_components/SavedPracticeList";
+import { AudioLines, CalendarPlus } from "lucide-react";
+import Link from "next/link";
 
-const Dashboard = () => {
-  const { user } = useUser();
-  const [interviews, setInterviews] = useState([]);
-
-  const refreshInterviews = async () => {
-    if (!user) return;
-    try {
-      const result = await db
-        .select()
-        .from(MockInterview)
-        .where(eq(MockInterview.createdBy, user?.primaryEmailAddress?.emailAddress))
-        .orderBy(desc(MockInterview.id));
-
-      setInterviews(result);
-    } catch (err) {
-      console.error("Error fetching interviews:", err);
-    }
-  };
-
-  useEffect(() => {
-    refreshInterviews();
-  }, [user]);
-
+export default function Dashboard() {
   return (
-    <div className="p-10">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="font-bold text-2xl">Dashboard</h2>
-          <h2 className="text-gray-500">Create and start your AI Mock Interview</h2>
+    <main>
+
+      <section className="vh-hero-panel vh-practice-hero">
+        <div className="vh-hero-decoration" aria-hidden="true">
+          <AudioLines size={156} strokeWidth={1} />
+          {[0, 1, 2, 3, 4].map(index => <i key={index} />)}
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 my-5">
-        <AddNewInterview />
-      </div>
-
-      {/* ✅ Pass both interviews & refreshInterviews */}
-      <InterviewList
-        interviews={interviews}
-        refreshInterviews={refreshInterviews}
-      />
-    </div>
+        <div>
+          <PracticeGreeting />
+          <p className="vh-muted">Start a mock interview for your next role or come back to a previous session.</p>
+        </div>
+        <div className="vh-practice-hero-actions" data-tour="new-interview">
+          <AddNewInterview />
+          <Link className="vh-quiet-link" href="/dashboard/howit">View guide</Link>
+        </div>
+      </section>
+      <section className="vh-panel vh-example-set">
+        <div><h2 className="vh-section-title">Have an interview coming up?</h2><p className="vh-muted">Make time for a mock interview before the real one.</p></div>
+        <Link className="vh-secondary" href="/dashboard/reminder"><CalendarPlus size={17} aria-hidden /> Set a practice reminder</Link>
+      </section>
+      <SavedPracticeList kind="interview" />
+    </main>
   );
-};
-
-export default Dashboard;
-
-
-
-// import { UserButton } from "@clerk/nextjs";
-// import React from "react";
-// import AddNewInterview from "./_components/AddNewInterview";
-// import InterviewList from "./_components/InterviewList";
-
-// const Dashboard = () => {
-//   return (
-//     <div className="p-10" >
-//       <h2 className="font-bold text-2xl" >Dashboard</h2>
-//       <h2 className="text-gray-500" >Create and start your AI Mockup Interview</h2>
-
-//       <div className="grid grid-cols-1 md:grid-cols-3 my-5" >
-//         <AddNewInterview/>
-//       </div>
-
-//       <InterviewList/>
-//     </div>
-//   );
-// };
-
-// export default Dashboard;
+}

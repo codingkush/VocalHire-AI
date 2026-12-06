@@ -1,20 +1,20 @@
-import { UserButton } from "@clerk/nextjs";
-import React from "react";
+import Link from "next/link";
 import AddQuestions from "../_components/AddQuestions";
-import QuestionList from "../_components/QuestionList";
+import SavedPracticeList from "../_components/SavedPracticeList";
 
 const Questions = () => {
   return (
-    <div className="p-10" >
-      <h2 className="font-bold text-2xl" >Master Your Interviews</h2>
-      <h2 className="text-gray-500" >Comprehensive Question Preparation with AI</h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 my-5" >
-        <AddQuestions/>
-      </div>
-
-      <QuestionList/>
-    </div>
+    <main>
+      <section className="vh-hero-panel">
+        <div><h1 className="vh-title">Question bank</h1><p className="vh-muted">Generate and revisit question sets for the roles you&apos;re preparing for.</p></div>
+        <AddQuestions />
+      </section>
+      <article className="vh-panel vh-example-set" data-tour="example-card">
+        <div><h2 className="vh-section-title">Behavioral practice</h2><p className="vh-muted">Try four questions about teamwork, mistakes, feedback, and where you want to grow.</p></div>
+        <Link className="vh-secondary" href="/dashboard/pyq/example">Open sample set</Link>
+      </article>
+      <SavedPracticeList kind="question" />
+    </main>
   );
 };
 

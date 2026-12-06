@@ -1,135 +1,76 @@
-"use client";
-import { db } from "@/utils/db";
-import { UserAnswer } from "@/utils/schema";
-import { eq } from "drizzle-orm";
-import React, { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+﻿import Link from "next/link";
+import { ArrowLeft, ChevronDown, RotateCcw } from "lucide-react";
+import { getFeedback } from "@/app/dashboard/data";
+import { feedbackScore } from "@/utils/interviewQuestions.mjs";
 
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+function AttemptScore({ attempt }) {
+  const score = feedbackScore(attempt.rating);
+  return <span className="vh-rating">{score === null ? "Unrated" : score + "/10"}</span>;
+}
 
-const Feedback = ({ params }) => {
-  const router = useRouter();
-  const [feedbackList, setFeedbackList] = useState([]);
-
-  useEffect(() => {
-    GetFeedback();
-  }, []);
-
-  const GetFeedback = async () => {
-    const result = await db
-      .select()
-      .from(UserAnswer)
-      .where(eq(UserAnswer.mockIdRef, params.interviewId))
-      .orderBy(UserAnswer.id);
-
-    console.log(result);
-    setFeedbackList(result);
-  };
-
-  // const overallRating = useMemo(() => {
-  //   if (feedbackList && feedbackList.length > 0) {
-  //     const totalRating = feedbackList.reduce(
-  //       (sum, item) => sum + Number(item.rating),
-  //       0
-  //     );
-  //     // console.log("total",totalRating);
-  //     // console.log("length",feedbackList.length);
-  //     return (totalRating / feedbackList.length).toFixed(1);
-  //   }
-  //   return 0;
-  // }, [feedbackList]);
-
-  //kushg latest update
-  const overallRating = useMemo(() => {
-  if (feedbackList && feedbackList.length > 0) {
-    // Ensure all ratings are valid numbers
-    const validRatings = feedbackList
-      .map((item) => parseFloat(item.rating))
-      .filter((num) => !isNaN(num));
-
-    if (validRatings.length === 0) return 0; // no valid ratings
-
-    const totalRating = validRatings.reduce((sum, num) => sum + num, 0);
-    const avgRating = totalRating / validRatings.length;
-
-    //  Prevent NaN and format to one decimal place
-    const fixedRating = isNaN(avgRating) ? 0 : avgRating.toFixed(1);
-    return fixedRating;
-  }
-  return 0;
-}, [feedbackList]);
-
+export default async function Feedback({ params }) {
+  const items = await getFeedback(params.interviewId).catch(() => null);
+  const answered = (items ?? []).filter(item => item.recent);
+  const ratings = answered.map(item => feedbackScore(item.recent.rating)).filter(score => score !== null);
+  const average = ratings.length ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1) : null;
 
   return (
-    <div className="p-8">
-      {feedbackList?.length == 0 ? (
-        <h2 className="font-bold text-xl text-slate-500 dark:text-slate-300 my-5">
-          No Interview feedback Record Found
-        </h2>
-      ) : (
-        <>
-         <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">Congratulations</h2>
-         <h2 className="font-bold text-2xl text-slate-700 dark:text-slate-200">Here is your interview feedback</h2>
-          <h2 className="text-lg my-3 text-slate-700 dark:text-slate-200">
-            Your overall interview rating{" "}
-            <strong
-              className={`${
-                overallRating >= 5 ? "text-green-500" : "text-red-600"
-              }`}
-            >
-              {overallRating}
-              <span className="text-slate-400 dark:text-slate-300">/10</span>
-            </strong>
-          </h2>
-          <h2 className="text-sm text-slate-500 dark:text-slate-300">
-            Find below interview question with correct answer, Your answer and
-            feedback for improvement
-          </h2>
-          {feedbackList &&
-            feedbackList.map((item, index) => (
-              <Collapsible key={index} className="mt-6 premium-question-card">
-                <div className="card-inner">
-                  <CollapsibleTrigger className="p-3 rounded-xl my-2 text-left flex justify-between gap-7 w-full border border-orange-100/30 dark:border-orange-900 shadow-sm hover:shadow-[0_6px_20px_rgba(249,115,22,0.06)] premium-collapsible-trigger">
-                    <span className="text-slate-800 dark:text-slate-100 font-semibold">{item.question}</span>
-                    <ChevronDown className="h-5 w-5 text-slate-600 dark:text-slate-300" />{" "}
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <div className="flex flex-col gap-3 mt-3">
-                      <h2 className="inline-block px-3 py-1 rounded-full text-sm font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-200">
-                        Rating: {item.rating}
-                      </h2>
-                      <div className="p-3 border rounded-lg bg-red-50 dark:bg-red-900/10 text-sm text-red-900 dark:text-red-200">
-                        <strong>Your Answer: </strong>
-                        {item.userAns}
-                      </div>
-                      <div className="p-3 border rounded-lg bg-green-50 dark:bg-green-900/10 text-sm text-green-900 dark:text-green-200">
-                        <strong>Correct Answer: </strong>
-                        {item.correctAns}
-                      </div>
-                      <div className="p-3 border rounded-lg bg-white/50 dark:bg-slate-900/20 text-sm text-slate-800 dark:text-slate-200">
-                        <strong>Feedback: </strong>
-                        {item.feedback}
-                      </div>
-                    </div>
-                  </CollapsibleContent>
+    <main>
+      <Link href="/dashboard" className="vh-back"><ArrowLeft size={16} aria-hidden /> Practice</Link>
+      <header className="vh-hero-panel mt-4">
+        <div>
+          <h1 className="vh-title">Interview feedback</h1>
+          <p className="vh-muted">{items ? `${answered.length} of ${items.length} answered` : "Review your saved answers."}{average && <> · Average <strong className="vh-rating">{average}/10</strong></>}</p>
+          {items?.length > 0 && <p className="vh-muted text-sm">The average uses scores from recent attempts.</p>}
+        </div>
+        <Link className="vh-secondary" href={`/dashboard/interview/${params.interviewId}/start`}><RotateCcw size={16} aria-hidden /> Practice again</Link>
+      </header>
+      {!items && <p className="vh-empty" role="alert">Could not load your feedback. Refresh to try again.</p>}
+      {items?.length === 0 && <p className="vh-empty">No questions are available for this interview.</p>}
+      <div className="vh-review">
+        {items?.map(item => (
+          <article className="vh-panel" key={item.question}>
+            <details>
+              <summary>
+                {item.question}
+                <span className="flex items-center gap-2">
+                  {item.recent ? <AttemptScore attempt={item.recent} /> : <span className="vh-muted text-sm">Unanswered</span>}
+                  <ChevronDown size={17} aria-hidden />
+                </span>
+              </summary>
+              <div className="vh-review-grid">
+                <div>
+                  <h3>Recent attempt</h3>
+                  <p>{item.recent ? item.recent.userAns || "No transcript saved." : "No answer was recorded for this question."}</p>
                 </div>
-              </Collapsible>
-            ))}
-        </>
-      )}
-
-    <div className="mt-6">
-  <Button onClick={() => router.replace("/dashboard")} className="bg-gradient-to-r from-[#a855f7] via-[#6366f1] to-[#3b82f6] text-white shadow-md hover:brightness-105 transition-all duration-200 dark:shadow-sm go-home-btn">Go Home</Button>
-    </div>
-    </div>
+                <div><h3>Example response</h3><p>{item.example || "No example response available."}</p></div>
+                {item.recent && <div className="vh-review-feedback"><h3>Recent feedback</h3><p>{item.recent.feedback || "No feedback saved."}</p></div>}
+              </div>
+              {item.recent && (
+                <details className="vh-review-best">
+                  <summary>
+                    Best attempt
+                    <span className="flex items-center gap-2">
+                      {item.best && <AttemptScore attempt={item.best} />}
+                      <ChevronDown size={17} aria-hidden />
+                    </span>
+                  </summary>
+                  <div className="vh-review-grid">
+                    {!item.best ? <div><p>No scored attempt yet.</p></div> : item.best.id === item.recent.id ? (
+                      <div><p>Your recent attempt is also your best.</p></div>
+                    ) : (
+                      <>
+                        <div><h3>Your answer</h3><p>{item.best.userAns || "No transcript saved."}</p></div>
+                        <div><h3>Feedback</h3><p>{item.best.feedback || "No feedback saved."}</p></div>
+                      </>
+                    )}
+                  </div>
+                </details>
+              )}
+            </details>
+          </article>
+        ))}
+      </div>
+    </main>
   );
-};
-
-export default Feedback;
+}

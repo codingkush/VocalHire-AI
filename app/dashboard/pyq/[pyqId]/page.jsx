@@ -1,143 +1,73 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+﻿import Link from "next/link";
+import { ArrowLeft, ChevronDown } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { getQuestion } from "@/app/dashboard/data";
 
-// import ReactMarkdown from "react-markdown";
-// import remarkGfm from "remark-gfm";
-import { marked } from "marked";
-
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { db } from "@/utils/db";
-import { Question } from "@/utils/schema";
-import { eq } from "drizzle-orm";
-
-const page = ({ params }) => {
-  const [questionData, setQuestionData] = useState();
-  const router = useRouter();
-
-
-  useEffect(() => {
-    console.log(params.pyqId);
-    getQuestionDetails();
-  }, []);
-
-  const getQuestionDetails = async () => {
-    const result = await db
-      .select()
-      .from(Question)
-      .where(eq(Question.mockId, params.pyqId));
-    // const questionData = JSON.parse(result[0].MockQuestionJsonResp);
-
-    let parsedData;
-
-    try {
-      const raw = result[0]?.MockQuestionJsonResp;
-
-      if (!raw) {
-        console.error("No MockQuestionJsonResp found in DB result");
-        return;
-      }
-
-      // If it's already an object, skip parsing
-      if (typeof raw === "object") {
-        parsedData = raw;
-      } else if (typeof raw === "string") {
-        // Clean accidental whitespace or extra characters
-        // const clean = raw.trim();
-
-        //kushg
-        const clean = raw.trim().replace(/```+/g, "").replace(/^json/, ""); // clean markdown garbage
-
-        // Try to parse safely
-        parsedData = JSON.parse(clean);
-      } else {
-        console.error("Unexpected data type for MockQuestionJsonResp:", typeof raw);
-        return;
-      }
-
-    } catch (err) {
-      console.error("❌ JSON parse error:", err);
-      // console.log("Raw DB value:", result[0].MockQuestionJsonResp);
-      //kushg
-      console.log("Raw DB value:", result[0]?.MockQuestionJsonResp);
-      parsedData = []; // Prevent crash if parse fails
-    }
-
-    // setQuestionData(questionData);
-    setQuestionData(parsedData); //kushg
-
-    // console.log("data", questionData);
-  };
-
-
-
-  return (
-    questionData && (
-      <div className="p-10 my-5">
-
-        <div className="flex justify-between items-center mb-5">
-          <h2 className="text-2xl font-semibold">Interview Questions</h2>
-          <Button
-            onClick={() => router.push("/dashboard/question")}
-            className="bg-blue-600 text-white hover:bg-blue-700"
-          >
-            ← Back to Questions
-          </Button>
-        </div>
-
-        <Accordion type="single" collapsible>
-          {questionData &&
-            questionData.map((item, index) => (
-              <AccordionItem value={`item-${index + 1}`} key={index} className="mb-5 premium-question-card">
-                <div className="card-inner">
-                  <AccordionTrigger>{item?.Question}?</AccordionTrigger>
-                {/* <AccordionContent>{item?.Answer}</AccordionContent> */}
-
-                {/* Kushg */}
-                {/* <AccordionContent className="prose max-w-none text-gray-800">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      code({ node, inline, className, children, ...props }) {
-                        return !inline ? (
-                          <pre className="bg-gray-900 text-white p-3 rounded-lg overflow-x-auto my-2">
-                            <code {...props}>{children}</code>
-                          </pre>
-                        ) : (
-                          <code className="bg-gray-200 text-red-600 px-1 py-0.5 rounded" {...props}>
-                            {children}
-                          </code>
-                        );
-                      },
-                    }}
-                  >
-                    {item?.Answer}
-                  </ReactMarkdown>
-                </AccordionContent> */}
-
-                  <AccordionContent>
-                    <div
-                      className="prose prose-slate max-w-none leading-relaxed text-foreground dark:prose-invert"
-                      dangerouslySetInnerHTML={{
-                        __html: marked(item?.Answer || ""),
-                      }}
-                    />
-                  </AccordionContent>
-                </div>
-
-              </AccordionItem>
-            ))}
-        </Accordion>
-      </div>
-    )
-  );
+const example = {
+  jobPosition: "Behavioral practice",
+  typeQuestion: "4 questions",
+  MockQuestionJsonResp: [
+    {
+      Question: "Tell me about a time you and a teammate disagreed on what to do next. How did you move things forward?",
+      Answer: "On a class project, my teammate wanted to ship the whole dashboard on Friday. I was worried we hadn't tested the charts on older phones. I asked what needed to be ready for the demo, and we agreed to ship the core dashboard first. We made the demo deadline and caught a chart bug before sharing the rest.",
+      practiceTip: "Pick a real disagreement. Explain both concerns and the part you played in reaching a decision.",
+    },
+    {
+      Question: "Tell me about something you got wrong on a project. What did you do once you noticed it?",
+      Answer: "I built a search filter that worked on my demo data, but I missed the case where no results came back. My teammate caught it during a review. I added an empty state, wrote a test for it, and checked how the filter behaved with a slow connection. Since then, I sketch the loading, empty, and error states before I build the feature.",
+      practiceTip: "Choose a mistake you can own. Say what you fixed and what you do differently now.",
+    },
+    {
+      Question: "What?s a piece of feedback you didn?t agree with at first? What did you do with it?",
+      Answer: "A designer told me the buttons on a form were hard to tell apart. I thought the labels were clear, so I asked her to walk me through where she hesitated. Once I saw it, I made the main action more prominent and gave the secondary action a quieter treatment. On the next walkthrough, she could go through the form without stopping to ask which button to use.",
+      practiceTip: "Use feedback you actually received. Point to a change someone else could see.",
+    },
+    {
+      Question: "When you think about the next five years, what kind of work do you want to be trusted with? How would this role help you get there?",
+      Answer: "In five years, I'd like to be the frontend engineer a team trusts to take an awkward workflow and make it easier to use. I enjoyed that part of building a signup flow for a class project, especially seeing where people got stuck. In this role, I'd like to get better at accessibility and debugging real user issues. Over time, I'd like to own a feature from the first conversation with users through the changes we make after launch.",
+      practiceTip: "Pick a skill or responsibility you honestly want to grow into. Connect it to something you've already enjoyed doing and one thing you'd learn in this role.",
+    },
+  ],
 };
 
-export default page;
+export default async function QuestionSet({ params }) {
+  const isExample = params.pyqId === "example";
+  const [record] = isExample ? [example] : await getQuestion(params.pyqId).catch(() => []);
+  let items = [];
+  if (record?.MockQuestionJsonResp) {
+    try {
+      const raw = record.MockQuestionJsonResp;
+      const parsed = typeof raw === "string" ? JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")) : raw;
+      items = Array.isArray(parsed) ? parsed : [];
+    } catch {}
+  }
+
+  return (
+    <main>
+      <Link className="vh-back" href="/dashboard/question"><ArrowLeft size={16} aria-hidden /> Question bank</Link>
+      <header className="vh-hero-panel vh-workspace-hero mt-4">
+        <div>
+          <h1 className="vh-title">{record?.jobPosition || "Question set"}</h1>
+          {record && <p className="vh-muted">{[record.company, record.typeQuestion].filter(Boolean).join(" · ")}</p>}
+          {isExample && <p className="vh-muted mt-2">Answer out loud first. The example responses come from a fictional early-career frontend candidate. Use your own projects, school, or work experience.</p>}
+        </div>
+      </header>
+      {!items.length && <p className="vh-empty">{record ? "This set has no readable questions." : "This question set could not be loaded."}</p>}
+      <div className="vh-review">
+        {items.map((item, index) => (
+          <article className="vh-panel" key={index}>
+            <details data-tour={isExample && index === 0 ? "sample-question" : undefined}>
+              <summary>{item?.Question || `Question ${index + 1}`} <ChevronDown size={18} aria-hidden /></summary>
+              <div className="vh-question-answer prose max-w-none dark:prose-invert">
+                {isExample && <p className="font-semibold">Example response</p>}
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{typeof item?.Answer === "string" ? item.Answer : "No sample answer is available."}</ReactMarkdown>
+                {isExample && <p><strong>Make it yours.</strong> {item.practiceTip}</p>}
+              </div>
+            </details>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

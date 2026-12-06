@@ -1,114 +1,52 @@
-"use client";
-import { db } from "@/utils/db";
-import { Newsletter } from "@/utils/schema";
-import { LoaderCircle } from "lucide-react";
-import moment from "moment";
-import React, { useState } from "react";
-import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { FancyCard } from "@/components/ui/card";
+﻿"use client";
 
-const Contect = () => {
-  const handleInputChange = (setState) => (e) => {
-    setState(e.target.value);
-  };
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
+import { useState } from "react";
+import { ArrowRight, Mail } from "lucide-react";
+import { submitContact } from "./submitContact";
 
-  const onSubmit = async (e) => {
-    e.preventDefault();
+export default function Contact() {
+  const [pending, setPending] = useState(false);
+  const [status, setStatus] = useState("");
 
-    if (name && email && message) {
-      setLoading(true);
-      try {
-        const resp = await db.insert(Newsletter).values({
-          newName: name,
-          newEmail: email,
-          newMessage: message,
-          createdAt: moment().format("YYYY-MM-DD"),
-        });
-
-        if (resp) {
-          toast("User Response recorded successfully");
-          setName("");
-          setEmail("");
-          setMessage("");
-        } else {
-          toast("Error recording response");
-        }
-      } catch (error) {
-        console.error(error);
-        toast("Error recording response");
-      } finally {
-        setLoading(false);
+  async function send(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setPending(true);
+    setStatus("");
+    try {
+      const saved = await submitContact(data.get("name"), data.get("email"), data.get("message"));
+      if (!saved) {
+        setStatus("Check your name, email, and message, then try again.");
+        return;
       }
-    } else {
-      toast("No data entered");
+      form.reset();
+      setStatus("Thanks. Your message has been sent.");
+    } catch {
+      setStatus("We couldn’t send your message. Please try again.");
+    } finally {
+      setPending(false);
     }
-  };
+  }
 
   return (
-    <div className="container mx-auto text-center">
-  <h2 className="text-4xl font-extrabold text-slate-900 dark:text-slate-100 bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-red-500">Get In Touch</h2>
-      <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
-        Have any questions? Reach out to us and we'll get back to you as soon as
-        possible.
-      </p>
-        <div className="mt-8">
-  <div className="max-w-xl mx-auto rounded-2xl p-[2px] bg-gradient-to-r from-[#ff6a00] to-[#ff0066] overflow-hidden shadow-[0_8px_30px_rgba(255,106,0,0.06)] dark:shadow-[0_8px_30px_rgba(255,106,106,0.06)] transform transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(0,0,0,0.18)] dark:hover:shadow-[0_18px_60px_rgba(255,106,106,0.28)] hover:ring-4 hover:ring-orange-100/30 hover:z-20">
-  <FancyCard className="p-6 rounded-2xl bg-white shadow-lg shadow-orange-100/40 dark:shadow-[0_8px_30px_rgba(255,106,106,0.06)] dark:hover:shadow-[0_18px_60px_rgba(255,106,106,0.28)] border border-transparent">
-          <form onSubmit={onSubmit}>
-
-            {/* Name Field */}
-            <div className="mb-4 rounded-xl p-[2px] transition-all duration-300 ease-in-out bg-transparent hover:bg-gradient-to-r hover:from-orange-500 hover:to-pink-500 hover:shadow-[0_0_12px_rgba(255,107,107,0.4)] focus-within:bg-gradient-to-r focus-within:from-purple-500 focus-within:to-purple-500 focus-within:shadow-[0_0_14px_rgba(168,85,247,0.5)] dark:hover:shadow-[0_0_18px_rgba(255,106,106,0.36)] dark:focus-within:shadow-[0_0_22px_rgba(168,85,247,0.52)]">
-              <Input
-                type="text"
-                placeholder="Your Name"
-                value={name}
-                onChange={handleInputChange(setName)}
-                className="w-full rounded-xl bg-white px-4 py-3 text-gray-800 placeholder-gray-400 transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-purple-500 dark:bg-slate-800 dark:text-white dark:placeholder-gray-400 dark:focus-visible:ring-purple-400"
-              />
-            </div>
-
-            {/* Email Field */}
-            <div className="mb-4 rounded-xl p-[2px] transition-all duration-300 ease-in-out bg-transparent hover:bg-gradient-to-r hover:from-orange-500 hover:to-pink-500 hover:shadow-[0_0_12px_rgba(255,107,107,0.4)] focus-within:bg-gradient-to-r focus-within:from-purple-500 focus-within:to-purple-500 focus-within:shadow-[0_0_14px_rgba(168,85,247,0.5)] dark:hover:shadow-[0_0_18px_rgba(255,106,106,0.36)] dark:focus-within:shadow-[0_0_22px_rgba(168,85,247,0.52)]">
-              <Input
-                type="email"
-                placeholder="Your Email"
-                value={email}
-                onChange={handleInputChange(setEmail)}
-                className="w-full rounded-xl bg-white px-4 py-3 text-gray-800 placeholder-gray-400 transition-all duration-300 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-purple-500 dark:bg-slate-800 dark:text-white dark:placeholder-gray-400 dark:focus-visible:ring-purple-400"
-              />
-            </div>
-
-            {/* Message Field */}
-            <div className="mb-4 rounded-xl p-[2px] transition-all duration-300 ease-in-out bg-transparent hover:bg-gradient-to-r hover:from-orange-500 hover:to-pink-500 hover:shadow-[0_0_12px_rgba(255,107,107,0.4)] focus-within:bg-gradient-to-r focus-within:from-purple-500 focus-within:to-purple-500 focus-within:shadow-[0_0_14px_rgba(168,85,247,0.5)] dark:hover:shadow-[0_0_18px_rgba(255,106,106,0.36)] dark:focus-within:shadow-[0_0_22px_rgba(168,85,247,0.52)]">
-              <textarea
-                placeholder="Your Message"
-                value={message}
-                onChange={handleInputChange(setMessage)}
-                className="w-full rounded-xl bg-white px-4 py-3 text-gray-800 placeholder-gray-400 border border-gray-200 shadow-sm transition-all duration-300 ease-in-out focus:outline-none resize-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-purple-500 dark:bg-slate-800 dark:text-white dark:placeholder-gray-400 dark:focus-visible:ring-purple-400"
-                rows="5"
-              />
-            </div>
-
-            <div className="text-right">
-              <Button
-                type="submit"
-                className="inline-flex items-center justify-center px-8 py-3 text-lg font-semibold rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-[0_10px_30px_rgba(249,115,22,0.16)] hover:shadow-[0_12px_40px_rgba(249,115,22,0.22)] transform hover:scale-105 transition-all duration-300"
-              >
-                {loading ? <LoaderCircle className="animate-spin" /> : "Send Message"}
-              </Button>
-            </div>
-          </form>
-        </FancyCard>
-        </div>
+    <section id="contact" className="vh-contact" aria-labelledby="contact-title">
+      <div>
+        <div className="vh-icon"><Mail size={21} aria-hidden /></div>
+        <h2 id="contact-title">Get in touch.</h2>
+        <p>Have a question about VocalHire or an idea for making practice better? Send us a note.</p>
       </div>
-    </div>
+      <form onSubmit={send}>
+        <div className="vh-contact-fields">
+          <label>Name<input name="name" autoComplete="name" maxLength={200} required /></label>
+          <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+        </div>
+        <label>Message<textarea name="message" rows={4} maxLength={10000} required /></label>
+        <div className="vh-contact-submit">
+          <button type="submit" className="vh-button" disabled={pending}>{pending ? "Sending…" : "Send message"} <ArrowRight size={17} aria-hidden /></button>
+          <p role="status">{status}</p>
+        </div>
+      </form>
+    </section>
   );
-};
-
-export default Contect;
+}

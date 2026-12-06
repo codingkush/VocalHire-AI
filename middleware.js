@@ -5,18 +5,10 @@ const isProtectedRoute = createRouteMatcher([
   '/forum(.*)'
 ]);
 
-const isPublicRoute = createRouteMatcher([
-  '/',
-  '/sign-in(.*)',
-  '/sign-up(.*)',
-  '/api/webhook(.*)',
-  '/privacy',
-  '/terms'
-]);
-
 export default clerkMiddleware((auth, req) => {
-  if (isProtectedRoute(req)) {
-    auth().protect();
+  const session = auth();
+  if (isProtectedRoute(req) && !session.userId) {
+    return session.redirectToSignIn();
   }
 });
 

@@ -60,3 +60,13 @@ Contributions are welcome! If you'd like to contribute to this project, please f
 ## Support
 
 Show your support by 🌟 the project!!
+
+## Environment variables
+
+Set `DRIZZLE_DB_URL`, `GEMINI_API_KEY`, `CLERK_SECRET_KEY`, and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in `.env.local` for Next.js. Set `DRIZZLE_DB_URL` in the shell environment before running Drizzle CLI commands.
+
+## Google Calendar reminders
+
+The reminder page can open a prefilled event or export an iCalendar file without Google OAuth. To enable direct scheduling and updates, enable the Google Calendar API and create a Web application OAuth client in Google Cloud. Add the site origin to Authorized JavaScript origins, such as `http://localhost:3011` for local development. Add any required test users to the consent screen.
+
+Set `NEXT_PUBLIC_GOOGLE_CALENDAR_CLIENT_ID` in the app environment and restart Next.js. The app requests `calendar.app.created` for the dedicated practice calendar. Access tokens live in browser memory for the current session. The browser remembers the calendar ID for that VocalHire account.

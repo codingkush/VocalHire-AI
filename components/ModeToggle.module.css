@@ -1,0 +1,64 @@
+﻿.trigger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 49px;
+  min-height: 42px;
+  padding: 0 9px;
+  border: 1px solid var(--vh-line);
+  border-radius: 10px;
+  background: var(--vh-panel);
+  color: var(--vh-ink);
+  transition: background-color var(--vh-motion), border-color var(--vh-motion), color var(--vh-motion);
+}
+.trigger:hover, .trigger[data-state="open"] {
+  border-color: var(--vh-accent);
+  background: var(--vh-soft);
+}
+.trigger:active { background-color: color-mix(in srgb, var(--vh-soft), var(--vh-accent) 14%); }
+.trigger:focus-visible { outline: 2px solid var(--vh-accent); outline-offset: 3px; }
+.icons { display: grid; place-items: center; color: var(--vh-accent); }
+.icons svg {
+  grid-area: 1 / 1;
+  transition: opacity var(--vh-motion), transform var(--vh-motion);
+}
+.moon, :global(.dark) .sun { opacity: 0; transform: translateY(2px) scale(.88); }
+:global(.dark) .moon { opacity: 1; transform: none; }
+.chevron { opacity: .7; transition: transform var(--vh-motion); }
+.trigger[data-state="open"] .chevron { transform: rotate(180deg); }
+
+.menu {
+  z-index: 80;
+  width: 170px;
+  padding: 6px;
+  background: var(--vh-panel);
+  color: var(--vh-ink);
+  border: 1px solid var(--vh-line);
+  border-radius: 13px;
+  box-shadow: 0 14px 32px -18px #17100bd0;
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  transition: background-color var(--vh-motion), border-color var(--vh-motion), color var(--vh-motion);
+}
+.label { padding: 6px 9px 5px; color: var(--vh-muted); font-size: 12px; font-weight: 650; }
+.option {
+  display: grid;
+  grid-template-columns: 18px 1fr 16px;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  padding: 8px 9px;
+  min-height: 38px;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  transition: background-color var(--vh-motion), color var(--vh-motion);
+}
+.option > svg, .indicator { color: var(--vh-accent); }
+.option[data-state="checked"] { font-weight: 700; }
+.option[data-highlighted], .option[data-state="checked"] { background: var(--vh-soft); }
+.option[data-highlighted] { box-shadow: inset 0 0 0 1px var(--vh-line); }
+@media (prefers-reduced-motion: reduce) {
+  .icons svg, .chevron { transition: none; }
+}
