@@ -61,7 +61,7 @@ export default function StartInterview({ params }) {
   const last = index === questions.length - 1;
 
   return (
-    <main className={`vh-theme ${styles.studio}`} aria-labelledby="studio-title">
+    <main className={`vh-theme ${styles.studio}`} aria-labelledby="studio-title" data-busy={busy || undefined}>
       <header className={styles.header}>
         <Link href="/dashboard" className={styles.quietButton}><ArrowLeft size={16} aria-hidden /> Dashboard</Link>
         <ModeToggle />

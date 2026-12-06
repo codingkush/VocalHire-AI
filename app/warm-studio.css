@@ -239,7 +239,7 @@
 .vh-tour-progress::-webkit-progress-value { background: var(--vh-accent); border-radius: 10px; }
 .vh-tour-actions { margin-top: 6px; }
 .vh-guide-grid, .vh-plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
-.vh-guide-step, .vh-plan, .vh-example-set { --spot-color: color-mix(in srgb, var(--vh-accent) 16%, transparent); }
+.vh-guide-step, .vh-plan, .vh-example-set, .vh-setup-card { --spot-color: color-mix(in srgb, var(--vh-accent) 16%, transparent); }
 .vh-guide-step { display: flex; gap: 14px; align-items: flex-start; }
 .vh-guide-step .vh-icon { flex: none; transition: transform var(--vh-motion), background-color var(--vh-motion); }
 .vh-guide-step .vh-section-title { margin-bottom: 5px; }
@@ -372,4 +372,19 @@
 }
 @keyframes vh-side-text-scroll {
   to { transform: translateY(-50%); }
+}
+
+.vh-setup-card:focus-within { border-color: var(--vh-accent); }
+.vh-start-interview:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--vh-accent), var(--vh-ink) 16%);
+  box-shadow: 0 6px 16px var(--vh-focus-ring);
+  filter: none;
+}
+.vh-start-interview:active { filter: brightness(.9); }
+.vh-start-interview svg { transition: transform var(--vh-motion); }
+@media (hover: hover) {
+  .vh-setup-card:hover { border-color: var(--vh-accent); box-shadow: 0 6px 18px var(--vh-focus-ring); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vh-start-interview:is(:hover, :focus-visible) svg { transform: translateX(3px); }
 }

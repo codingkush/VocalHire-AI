@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import SpotlightCard from "@/app/_components/SpotlightCard";
 import LoadingCards from "@/app/_components/LoadingCards";
 
 import { useContext, useEffect, useState } from "react";
@@ -34,12 +35,12 @@ export default function InterviewSetup({ params }) {
       {error && <p role="alert" className="vh-empty">{error}</p>}
       {interview && (
         <div className="vh-grid mt-6">
-          <section className="vh-panel">
+          <SpotlightCard as="section" className="vh-panel vh-setup-card">
             <h2 className="vh-section-title">{interview.jobPosition}</h2>
             <p className="vh-muted whitespace-pre-wrap">{interview.jobDesc}</p>
             <p className="vh-muted mt-3">{interview.jobExperience} years of experience</p>
-          </section>
-          <section data-tour="setup-devices" className="vh-panel">
+          </SpotlightCard>
+          <SpotlightCard as="section" data-tour="setup-devices" className="vh-panel vh-setup-card">
             <h2 className="vh-section-title">Microphone and camera</h2>
             <p className="vh-muted flex gap-2"><Mic size={19} aria-hidden /> The browser will ask for microphone access when you first record. Camera is optional.</p>
             {process.env.NEXT_PUBLIC_INFORMATION && <p className="vh-muted mt-3">{process.env.NEXT_PUBLIC_INFORMATION}</p>}
@@ -48,10 +49,10 @@ export default function InterviewSetup({ params }) {
                 {webCamEnabled ? <VideoOff size={16} aria-hidden /> : <Video size={16} aria-hidden />}
                 {webCamEnabled ? "Hide camera" : "Preview camera"}
               </button>
-              <Link className="vh-button" href={`/dashboard/interview/${interview.mockId}/start`}>Start interview <ArrowRight size={17} aria-hidden /></Link>
+              <Link className="vh-button vh-start-interview" href={`/dashboard/interview/${interview.mockId}/start`}>Start interview <ArrowRight size={17} aria-hidden /></Link>
             </div>
             {webCamEnabled && <Webcam audio={false} mirrored className="vh-camera" aria-label="Camera preview" />}
-          </section>
+          </SpotlightCard>
         </div>
       )}
     </main>

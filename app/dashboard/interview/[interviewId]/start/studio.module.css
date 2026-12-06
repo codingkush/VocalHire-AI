@@ -25,14 +25,14 @@
 .progress::-moz-progress-bar { background: var(--accent); border-radius: 100px; }
 .questionCard { display: grid; place-items: center; gap: 17px; margin-top: 0; padding: clamp(25px, 6vw, 50px) 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); text-align: center; }
 .questionCard h2 { max-width: 570px; font-size: clamp(24px, 3.2vw, 36px); font-weight: 600; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; letter-spacing: -.02em; }
-.quietButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border-radius: 9px; color: var(--muted); font-size: .875rem; font-weight: 650; }
-.quietButton:not(:disabled):is(:hover, :focus-visible) { background: var(--focus); color: var(--ink); }
+.quietButton { border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 12px; border-radius: 9px; color: var(--muted); font-size: .875rem; font-weight: 650; }
+.quietButton:not(:disabled):is(:hover, :focus-visible) { border-color: var(--line); background: var(--focus); color: var(--ink); }
 .quietButton:not(:disabled):active { background-color: color-mix(in srgb, var(--focus), var(--accent) 14%); color: var(--ink); }
 .studio button:disabled { cursor: default; opacity: .55; }
 .studio button:focus-visible, .studio a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .recording { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 190px; padding: 26px 0 14px; }
 .micButton { display: grid; place-items: center; width: 72px; height: 72px; margin: 7px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 7px var(--focus); transition: box-shadow var(--vh-motion), background-color var(--vh-motion), color var(--vh-motion); }
-.micButton:hover:not(:disabled) { box-shadow: 0 0 0 11px var(--focus); }
+.micButton:not(:disabled):is(:hover, :focus-visible) { box-shadow: 0 0 0 11px var(--focus); }
 .recordLabel { margin: 9px 0 2px; font-weight: 700; }
 .notice { text-align: center; color: var(--muted); margin: 10px 0; }
 .meterRow { display: flex; align-items: center; gap: 9px; margin: 10px 0; color: var(--muted); font-size: .75rem; }
@@ -56,3 +56,13 @@
 }
 .navigation { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .micButton { transition: none; } }
+
+.questionCard:focus-within, .recording:focus-within {
+  border-color: color-mix(in srgb, var(--line), var(--accent) 55%);
+}
+@media (hover: hover) {
+  .studio:not([data-busy]) :is(.questionCard, .recording):hover {
+    border-color: color-mix(in srgb, var(--line), var(--accent) 55%);
+    box-shadow: 0 5px 22px var(--vh-focus-ring);
+  }
+}

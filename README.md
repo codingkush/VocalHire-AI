@@ -1,72 +1,62 @@
-# AI-Powered Mock Interview Platform
+# VocalHire AI
 
-## Description
-This is an advanced and interactive AI-powered mock interview platform designed to help job seekers practice and improve their interview skills. Built with Next.js, Tailwind CSS, and Gemini Api,PostgreSQL, Drizzle ORM, it provides users with a good interview experience to enhance their chances of landing their dream job.
+VocalHire is an AI mock interview practice app. Set a target role, answer questions out loud, and review the feedback before your next attempt.
 
-## Features
-- AI-driven Interview: interview questions and feedback powered by AI.
-- Personalized Interview Experiences: Tailor interview sessions based on job roles and industries.
-- User Experience Level Questions: Questions are adjusted based on the user's experience level, ensuring relevance and appropriate difficulty.
-- Detailed Feedback and Insights: Receive detailed feedback on your performance, including strengths, areas for improvement, and actionable tips.
-- Question Bank: Access a wide range of interview questions across different domains and difficulty levels.
-- Overall Grade: Receive an overall grade for each interview session, providing a quick assessment of your performance.
-- Recent Interviews: Easily access and review your recent interview sessions directly from the home page.
+## What you can do
 
-## Getting Started
-To get started with the AI-Powered Mock Interview Platform, follow these steps:
+- **Practice aloud.** Generate a mock interview from a job title, role details or tech stack, and years of experience. The studio can read questions aloud and record answers for transcription and feedback. Camera preview is optional.
+- **Review what you said.** See the latest transcript and feedback for each question, compare it with your best-scoring saved attempt, and review example responses for questions you skipped.
+- **Build a question bank.** Create sets for technical, behavioral, or HR interviews. The built-in behavioral set has four questions with example responses and tips for using your own experience.
+- **Set a practice reminder.** Paste scheduling details or import an iCalendar invite, confirm the time, and add a mock interview to Google Calendar or download an `.ics` file.
+- **Get oriented.** Take the guided tour from the dashboard or replay it from the Guide.
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/codingkush/VocalHire-AI.git
-2. Navigate to the project directory:
-   ```bash
-   cd VocalHire-AI
+The app uses Next.js, React, Tailwind CSS, Clerk, Gemini, and Neon Postgres with Drizzle ORM.
 
-3. Install dependencies by running: `npm install` or `yarn install`
+## Run locally
 
-4. Start the Server `npm run dev` or `yarn dev`
+Use Node.js 24 and npm. You will need Clerk development keys, a Gemini API key, and a Postgres database.
 
-5. Access the Application: Open your browser and go to http://localhost:3000 to access the application.
+```bash
+git clone https://github.com/codingkush/VocalHire-AI.git
+cd VocalHire-AI
+npm ci
+```
 
-## Technologies Used
-- Next.js: A React framework for building server-side rendered and static web applications.
-- Gemini API: Provides an interface for accessing the AI interview functionalities.
-- PostgreSQL: A powerful, open-source object-relational database system.
-- Neon Serverless: A serverless deployment for PostgreSQL, offering scalability and ease of use.
-- Drizzle ORM: An ORM that makes database interactions simpler and more intuitive.
+Create a `.env.local` file in the project root. Add your own values for the variables below.
 
-## Usage
-To use the AI-Powered Mock Interview Platform, follow these guidelines:
-- Create an Account: Sign up to start your mock interview sessions.
-- Choose Interview Type: Select the type of interview (e.g., technical, behavioral) and job role
-- Start Interview: Begin your mock interview and respond to the AI-generated questions.
-- Receive Feedback: After completing the interview, get detailed feedback and insights to improve.
-- Review Recent Interviews: Access your most recent interviews directly from the home page for quick review and continued improvement.
+| Variable | Used for |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk sign-in and sign-up in the browser |
+| `CLERK_SECRET_KEY` | Server-side authentication |
+| `DRIZZLE_DB_URL` | Server-side Postgres connection |
+| `GEMINI_API_KEY` | Server-side question generation, transcription, and feedback |
+| `NEXT_PUBLIC_GOOGLE_CALENDAR_CLIENT_ID` | Optional Google Calendar connection |
 
-## Feedback
+Keep the database URL and secret keys in your local environment or hosting provider's secret settings. For a fresh database, set `DRIZZLE_DB_URL` in the shell and run `npm run db:push` to initialize the schema. Drizzle CLI reads this value from the process environment.
 
-If you have any feedback, please reach me at [mekushgupta@gmail.com](mailto:mekushgupta@gmail.com) or connect with me on [LinkedIn](https://www.linkedin.com/in/mekushgupta/).
+```bash
+npm run dev -- --port 3011
+```
 
-
-## Contributing
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
-1. Fork this repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them to your branch.
-4. Push your changes to your forked repository.
-5. Submit a pull request to the main repository.
-
-
-## Support
-
-Show your support by 🌟 the project!!
-
-## Environment variables
-
-Set `DRIZZLE_DB_URL`, `GEMINI_API_KEY`, `CLERK_SECRET_KEY`, and `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in `.env.local` for Next.js. Set `DRIZZLE_DB_URL` in the shell environment before running Drizzle CLI commands.
+Open [VocalHire on localhost](http://localhost:3011/) and sign in.
 
 ## Google Calendar reminders
 
-The reminder page can open a prefilled event or export an iCalendar file without Google OAuth. To enable direct scheduling and updates, enable the Google Calendar API and create a Web application OAuth client in Google Cloud. Add the site origin to Authorized JavaScript origins, such as `http://localhost:3011` for local development. Add any required test users to the consent screen.
+You can open a prefilled Google Calendar event or download an `.ics` file without connecting an account. Original invitation text is parsed in the browser. The calendar event contains the confirmed practice time and any optional description you enter.
 
-Set `NEXT_PUBLIC_GOOGLE_CALENDAR_CLIENT_ID` in the app environment and restart Next.js. The app requests `calendar.app.created` for the dedicated practice calendar. Access tokens live in browser memory for the current session. The browser remembers the calendar ID for that VocalHire account.
+To enable **Connect Google Calendar**, enable the Google Calendar API, create a Web application OAuth client, and add your app origin under Authorized JavaScript origins. Use `http://localhost:3011` for local testing and add any test accounts required by your OAuth consent screen. Set `NEXT_PUBLIC_GOOGLE_CALENDAR_CLIENT_ID` and restart the development server or rebuild the deployed app. The app requests the `calendar.app.created` scope for a dedicated VocalHire Practice calendar and keeps access tokens in browser memory.
+
+## Checks and deployment
+
+```bash
+npm run lint -- --max-warnings 0
+npm run build
+```
+
+Deploy as a Next.js server with the environment variables above. Set public variables at build time and provide the server-side variables when the app runs. If you use Google Calendar, add the deployed origin to your OAuth client's authorized origins.
+
+## Feedback and contributions
+
+Open a GitHub issue for a bug or feature request. Contributions are welcome through pull requests. Run lint and the production build before submitting changes.
+
+You can also reach [Kush Gupta by email](mailto:mekushgupta@gmail.com) or connect on [LinkedIn](https://www.linkedin.com/in/mekushgupta/).
