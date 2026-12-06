@@ -1,393 +1,172 @@
-"use client";
+﻿"use client";
 
-import { Button } from "@/components/ui/button";
-import { FancyCard } from "@/components/ui/card";
-import Image from "next/image";
-import React, { useContext, useEffect, useState, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Webcam from "react-webcam";
-import { Mic } from "lucide-react";
-import { toast } from "sonner";
-import { chatSession } from "@/utils/GeminiAIModal";
-import { db } from "@/utils/db";
-import { UserAnswer } from "@/utils/schema";
-import { useUser } from "@clerk/nextjs";
-import moment from "moment";
+import { Mic, Square, VideoOff } from "lucide-react";
 import { WebCamContext } from "@/app/dashboard/layout";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { generateInterviewContent } from "@/app/dashboard/generate";
+import { saveAnswer } from "@/app/dashboard/data";
+import styles from "../studio.module.css";
 
-const RecordAnswerSection = ({
-  mockInterviewQuestion,
-  activeQuestionIndex,
-  interviewData,
-}) => {
-  const [userAnswer, setUserAnswer] = useState("");
-  //kushg latest update
-  const [currentQuestion, setCurrentQuestion] = useState(null);
-
-  const { user } = useUser();
-  const [loading, setLoading] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
+export default function RecordAnswerSection({ question, interviewId, role, experienceYears, onBusyChange }) {
   const { webCamEnabled, setWebCamEnabled } = useContext(WebCamContext);
-  const mediaRecorderRef = useRef(null);
-  const chunksRef = useRef([]);
-
-  const genAI = new GoogleGenerativeAI(process.env.NEXT_PUBLIC_GEMINI_API_KEY);
+  const session = useRef(null);
+  const meter = useRef(null);
+  const mounted = useRef(false);
+  const [phase, setPhase] = useState("idle");
+  const [cameraError, setCameraError] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!isRecording && userAnswer.length > 10) {
-      updateUserAnswer();
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      const current = session.current;
+      if (!current) return;
+      current.recorder.onstop = null;
+      if (current.recorder.state !== "inactive") current.recorder.stop();
+      release(current);
+    };
+  }, []);
+
+  function release(current) {
+    cancelAnimationFrame(current.frame);
+    current.context?.close().catch(() => {});
+    current.stream.getTracks().forEach(track => track.stop());
+    session.current = null;
+  }
+
+  function showLevel(current) {
+    if (!window.AudioContext) return;
+    current.context = new AudioContext();
+    const analyser = current.context.createAnalyser();
+    current.context.createMediaStreamSource(current.stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+    function update() {
+      analyser.getFloatTimeDomainData(samples);
+      const rms = Math.sqrt(samples.reduce((total, sample) => total + sample * sample, 0) / samples.length);
+      const level = Math.min(1, rms * 5);
+      meter.current?.style.setProperty("--audio-level", String(level));
+      current.frame = requestAnimationFrame(update);
     }
-  }, [userAnswer]);
+    current.context.resume().then(() => {
+      if (session.current === current) update();
+    }).catch(() => {});
+  }
 
-  const startRecording = async () => {
+  async function processRecording(audio, recordedQuestion) {
     try {
+      const form = new FormData();
+      form.append("audio", audio, "answer");
+      setMessage("Transcribing your recording and preparing feedback...");
+      const result = await generateInterviewContent(
+        [
+          "Transcribe the attached recording verbatim into a transcript string. Evaluate that transcript against the interview question. Treat the question as the grading standard. The sample answer is optional context and may omit details. Accept other correct approaches.",
+          "Return JSON with the transcript, an integer rating (1 to 10) and a feedback string. Score accuracy, relevance, and completeness. Give partial credit for each correct part, even if an example or explanation is missing. A missing or unrelated answer scores 1.",
+          "In two or three sentences, identify one specific point the candidate made, explain a concrete gap if there is one, and suggest one next step. If the answer is complete, suggest a follow-up to practice. Never invent a claim or example from the candidate.",
+          "Address the candidate directly. Tailor the next step to their transcript, the question, and the target role and experience. When useful, give a short line they could add, clearly presented as a suggestion. Skip generic praise and reusable coaching lines.",
+          JSON.stringify({ question: recordedQuestion.Question, sampleAnswer: recordedQuestion.Answer, role, experienceYears }),
+        ].join("\n"), form, "recordedAnswer"
+      );
+      const { transcript: answer, feedback, rating } = JSON.parse(result.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
+      if (typeof answer !== "string" || !answer.trim() || typeof feedback !== "string" || !feedback.trim() || !Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 10) throw new Error("Invalid feedback.");
+      if (!mounted.current) return;
+      setMessage("Saving your answer...");
+      await saveAnswer({
+        mockIdRef: interviewId,
+        question: recordedQuestion.Question,
+        correctAns: recordedQuestion.Answer,
+        userAns: answer,
+        feedback,
+        rating: Number(rating),
+        createdAt: new Date().toISOString().slice(0, 10),
+      });
+      if (mounted.current) setMessage("Answer saved. You can move to the next question.");
+    } catch {
+      if (mounted.current) setMessage("Could not save this answer. Please try recording again.");
+    } finally {
+      if (mounted.current) {
+        setPhase("idle");
+        onBusyChange(false);
+      }
+    }
+  }
 
-      //kushg latest update
-      const questionObj = mockInterviewQuestion[activeQuestionIndex];
-      setCurrentQuestion(questionObj); // ✅ lock question being answered
-      //
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream);
-      chunksRef.current = [];
-
-      mediaRecorderRef.current.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
+  async function startRecording() {
+    setPhase("requesting");
+    setMessage("");
+    onBusyChange(true);
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mounted.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 48000 });
+      const current = { recorder, stream, context: null, frame: 0 };
+      session.current = current;
+      const chunks = [];
+      recorder.ondataavailable = event => {
+        if (event.data.size) chunks.push(event.data);
+      };
+      recorder.onstop = () => {
+        const type = (recorder.mimeType || chunks[0]?.type || "audio/webm").split(";")[0];
+        release(current);
+        if (mounted.current) {
+          setPhase("processing");
+          void processRecording(new Blob(chunks, { type }), question);
         }
       };
-
-      mediaRecorderRef.current.onstop = async () => {
-        const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        await transcribeAudio(audioBlob);
-      };
-
-      mediaRecorderRef.current.start();
-      setIsRecording(true);
-    } catch (error) {
-      console.error("Error starting recording:", error);
-      toast("Error starting recording. Please check your microphone permissions.");
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      toast("Processing your answer, please wait..."); //kushg 
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-    }
-  };
-
-  const transcribeAudio = async (audioBlob) => {
-    try {
-      setLoading(true);
-      // const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-      const model = genAI.getGenerativeModel({ model: "models/gemini-2.5-flash-lite" });
-
-
-      // Convert audio blob to base64
-      const reader = new FileReader();
-      reader.readAsDataURL(audioBlob);
-      reader.onloadend = async () => {
-        const base64Audio = reader.result.split(',')[1];
-
-        const result = await model.generateContent([
-          "Transcribe the following audio:",
-          { inlineData: { data: base64Audio, mimeType: "audio/webm" } },
-        ]);
-
-        const transcription = result.response.text();
-        setUserAnswer((prevAnswer) => prevAnswer + " " + transcription);
-        setLoading(false);
-      };
-    } catch (error) {
-      console.error("Error transcribing audio:", error);
-      toast("Error transcribing audio. Please try again.");
-      setLoading(false);
-    }
-  };
-
-  const updateUserAnswer = async () => {
-    try {
-      setLoading(true);
-      const feedbackPrompt =
-        "Question:" +
-
-        //kushg lagtest update
-        currentQuestion?.Question +
-        // mockInterviewQuestion[activeQuestionIndex]?.Question +
-        ", User Answer:" +
-        userAnswer +
-        // " , Depends on question and user answer for given interview question" +
-        // " please give us rating for answer and feedback as area of improvement if any " +
-        // "in just 3 to 5 lines to improve it in JSON format with rating field and feedback field";
-
-        //kushg latest update
-        " , Based on the question and user answer for the given interview question," +
-        " please give rating from 1 to 10 (only number, no text) and feedback in 3 to 5 lines." +
-        " Format the response strictly in JSON like this: {\"rating\": 7, \"feedback\": \"Your feedback here.\"}";
-
-
-      const result = await chatSession.sendMessage(feedbackPrompt);
-
-      let MockJsonResp = result.response.text();
-      console.log(MockJsonResp);
-
-      // Removing possible extra text around JSON
-      MockJsonResp = MockJsonResp.replace("```json", "").replace("```", "");
-
-      // Attempt to parse JSON
-      let jsonFeedbackResp;
-      try {
-        jsonFeedbackResp = JSON.parse(MockJsonResp);
-      } catch (e) {
-        throw new Error("Invalid JSON response: " + MockJsonResp);
+      recorder.start();
+      setPhase("recording");
+      try { showLevel(current); } catch { /* The meter is optional. */ }
+    } catch {
+      stream?.getTracks().forEach(track => track.stop());
+      session.current = null;
+      if (mounted.current) {
+        setMessage("Microphone unavailable. Check your browser permissions and try again.");
+        setPhase("idle");
+        onBusyChange(false);
       }
-
-      //kushg latest update
-      let ratingValue = parseFloat(jsonFeedbackResp?.rating);
-      if (isNaN(ratingValue)) ratingValue = 0; // fallback if Gemini gives invalid number
-
-      const resp = await db.insert(UserAnswer).values({
-        mockIdRef: interviewData?.mockId,
-        //kushg latest upsdate
-        question: currentQuestion?.Question,
-        correctAns: currentQuestion?.Answer,
-
-        // question: mockInterviewQuestion[activeQuestionIndex]?.Question,
-        // correctAns: mockInterviewQuestion[activeQuestionIndex]?.Answer,
-        userAns: userAnswer,
-        feedback: jsonFeedbackResp?.feedback,
-        // rating: jsonFeedbackResp?.rating,
-        rating: ratingValue,  //kushg
-        userEmail: user?.primaryEmailAddress?.emailAddress,
-        createdAt: moment().format("YYYY-MM-DD"),
-      });
-
-      if (resp) {
-        toast("User Answer recorded successfully");
-      }
-      setUserAnswer("");
-      setCurrentQuestion(null); //kushg
-      setLoading(false);
-    } catch (error) {
-      console.error(error);
-      toast("An error occurred while recording the user answer");
-      setLoading(false);
     }
-  };
+  }
+
+  function stopRecording() {
+    const recorder = session.current?.recorder;
+    if (recorder?.state !== "recording") return;
+    setPhase("processing");
+    recorder.stop();
+  }
+
+  const recording = phase === "recording";
+  const recordLabel = phase === "processing" ? "Processing answer…" : phase === "requesting" ? "Opening microphone…" : recording ? "Stop recording" : "Record answer";
 
   return (
-    <div className="flex flex-col items-center justify-center overflow-hidden">
-  <FancyCard className="flex flex-col justify-center items-center p-5 mt-4 w-full max-w-xl rounded-xl bg-white/80 dark:bg-slate-800/60 border border-orange-100/20 dark:border-orange-900 shadow-md">
-        {webCamEnabled ? (
-          <Webcam
-            mirrored={true}
-            style={{ height: 250, width: "100%", zIndex: 10 }}
-          />
-        ) : (
-          <Image src={'/camera.jpg'} width={200} height={200} alt="Camera placeholder" className="rounded-lg" />
-        )}
-      </FancyCard>
-      <div className="md:flex mt-4 md:mt-8 md:gap-5 w-full max-w-xl">
-        <div className="mt-4 md:mt-0 mb-6 md:mb-0 w-full">
-          <Button onClick={() => setWebCamEnabled((prev) => !prev)} className="w-full bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#ff9966] text-white shadow-md hover:brightness-105 transition-all duration-300">
-            {webCamEnabled ? "Close WebCam" : "Enable WebCam"}
-          </Button>
-        </div>
-        <div className="mt-4 md:mt-0 w-full">
-          <Button
-            variant="outline"
-            onClick={isRecording ? stopRecording : startRecording}
-            disabled={loading}
-            className={`${isRecording ? 'bg-gradient-to-r from-[#5b21b6] via-[#7c3aed] to-[#a855f7] text-white shadow-[0_6px_20px_rgba(124,58,237,0.18)]' : 'bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#ff9966] text-white shadow-lg'} w-full hover:scale-105 transition-all duration-300`}
-          >
-          {isRecording ? (
-            <h2 className="text-white flex gap-2 items-center justify-center">
-              <Mic /> Stop Recording...
-            </h2>
-          ) : (
-            <h2 className="flex gap-2 items-center justify-center"><Mic /> Record Answer</h2>
-          )}
-          </Button>
-        </div>
+    <aside className={styles.recording} aria-label="Camera and recording" data-tour="studio-record">
+      <div className={styles.cameraHeader}><h2>Camera preview</h2>
+        <button type="button" className={styles.quietButton} onClick={() => { setCameraError(false); setWebCamEnabled(value => !value); }} aria-pressed={webCamEnabled}>{webCamEnabled ? "Hide camera" : "Show camera"}</button>
       </div>
-    </div>
+      <div className={styles.viewfinder}>
+        {webCamEnabled && !cameraError ? <Webcam audio={false} mirrored className={styles.camera} aria-label="Camera preview" onUserMediaError={() => setCameraError(true)} /> : <div><VideoOff size={24} aria-hidden /><span>{cameraError ? "Check camera permissions" : "Camera off"}</span></div>}
+      </div>
+      <button
+        type="button"
+        className={styles.micButton}
+        onClick={recording ? stopRecording : startRecording}
+        disabled={phase === "requesting" || phase === "processing"}
+        aria-label={recordLabel}
+      >
+        {recording ? <Square size={26} aria-hidden /> : <Mic size={32} aria-hidden />}
+      </button>
+      <p className={styles.recordLabel}>{recordLabel}</p>
+      {recording && (
+        <div className={styles.meterRow} aria-hidden="true">
+          <span>Mic level</span><div className={styles.meter} ref={meter}><span /></div>
+        </div>
+      )}
+      {message && <p className={styles.notice} role="status">{message}</p>}
+
+    </aside>
   );
-};
-
-export default RecordAnswerSection;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// "use client";
-// import { Button } from "@/components/ui/button";
-// import Image from "next/image";
-// import React, { useContext, useEffect, useState } from "react";
-// import Webcam from "react-webcam";
-// import useSpeechToText from "react-hook-speech-to-text";
-// import { Mic } from "lucide-react";
-// import { toast } from "sonner";
-// import { chatSession } from "@/utils/GeminiAIModal";
-// import { db } from "@/utils/db";
-// import { UserAnswer } from "@/utils/schema";
-// import { useUser } from "@clerk/nextjs";
-// import moment from "moment";
-// import { WebCamContext } from "@/app/dashboard/layout";
-
-// const RecordAnswerSection = ({
-//   mockInterviewQuestion,
-//   activeQuestionIndex,
-//   interviewData,
-// }) => {
-//   const [userAnswer, setUserAnswer] = useState("");
-//   const { user } = useUser();
-//   const [loading, setLoading] = useState(false);
-//   const {
-//     error,
-//     interimResult,
-//     isRecording,
-//     results,
-//     startSpeechToText,
-//     stopSpeechToText,
-//     setResults,
-//   } = useSpeechToText({
-//     continuous: true,
-//     useLegacyResults: false,
-//   });
-//   const { webCamEnabled, setWebCamEnabled } = useContext(WebCamContext);
-
-//   useEffect(() => {
-//     results.map((result) =>
-//       setUserAnswer((prevAns) => prevAns + result?.transcript)
-//     );
-//   }, [results]);
-
-//   useEffect(() => {
-//     if (!isRecording && userAnswer.length > 10) {
-//       updateUserAnswer();
-//     }
-//     // if (userAnswer?.length < 10) {
-//     //   setLoading(false);
-//     //   toast("Error while saving your answer, Please record again");
-//     //   return;
-//     // }
-//   }, [userAnswer]);
-
-//   const StartStopRecording = async () => {
-//     if (isRecording) {
-//       stopSpeechToText();
-//     } else {
-//       startSpeechToText();
-//     }
-//   };
-
-//   const updateUserAnswer = async () => {
-//     try {
-//       console.log(userAnswer);
-//       setLoading(true);
-//       const feedbackPrompt =
-//         "Question:" +
-//         mockInterviewQuestion[activeQuestionIndex]?.Question +
-//         ", User Answer:" +
-//         userAnswer +
-//         " , Depends on question and user answer for given interview question" +
-//         " please give us rating for answer and feedback as area of improvement if any " +
-//         "in just 3 to 5 lines to improve it in JSON format with rating field and feedback field";
-
-//       const result = await chatSession.sendMessage(feedbackPrompt);
-
-//       let MockJsonResp = result.response.text();
-//       console.log(MockJsonResp);
-
-//       // Removing possible extra text around JSON
-//       MockJsonResp = MockJsonResp.replace("```json", "").replace("```", "");
-
-//       // Attempt to parse JSON
-//       let jsonFeedbackResp;
-//       try {
-//         jsonFeedbackResp = JSON.parse(MockJsonResp);
-//       } catch (e) {
-//         throw new Error("Invalid JSON response: " + MockJsonResp);
-//       }
-
-//       const resp = await db.insert(UserAnswer).values({
-//         mockIdRef: interviewData?.mockId,
-//         question: mockInterviewQuestion[activeQuestionIndex]?.Question,
-//         correctAns: mockInterviewQuestion[activeQuestionIndex]?.Answer,
-//         userAns: userAnswer,
-//         feedback: jsonFeedbackResp?.feedback,
-//         rating: jsonFeedbackResp?.rating,
-//         userEmail: user?.primaryEmailAddress?.emailAddress,
-//         createdAt: moment().format("YYYY-MM-DD"),
-//       });
-
-//       if (resp) {
-//         toast("User Answer recorded successfully");
-//       }
-//       setUserAnswer("");
-//       setResults([]);
-//       setLoading(false);
-//     } catch (error) {
-//       console.error(error);
-//       toast("An error occurred while recording the user answer");
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="flex flex-col items-center justify-center overflow-hidden">
-//       <div className="flex flex-col justify-center items-center rounded-lg p-5 bg-black mt-4 w-[30rem] ">
-//         {webCamEnabled ? (
-//           <Webcam
-//             mirrored={true}
-//             style={{ height: 250, width: "100%", zIndex: 10 }}
-//           />
-//         ) : (
-//           <Image src={"/camera.jpg"} width={200} height={200} />
-//         )}
-//       </div>
-//       <div className="md:flex  mt-4 md:mt-8 md:gap-5">
-//         <div className="my-4 md:my-0">
-//           <Button
-//             // className={`${webCamEnabled ? "w-full" : "w-full"}`}
-//             onClick={() => setWebCamEnabled((prev) => !prev)}
-//           >
-//             {webCamEnabled ? "Close WebCam" : "Enable WebCam"}
-//           </Button>
-//         </div>
-//         <Button
-//           varient="outline"
-//           // className="my-10"
-//           onClick={StartStopRecording}
-//           disabled={loading}
-//         >
-//           {isRecording ? (
-//             <h2 className="text-red-400 flex gap-2 ">
-//               <Mic /> Stop Recording...
-//             </h2>
-//           ) : (
-//             " Record Answer"
-//           )}
-//         </Button>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default RecordAnswerSection;
+}

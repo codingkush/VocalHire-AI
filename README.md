@@ -1,62 +1,27 @@
-# AI-Powered Mock Interview Platform
+# VocalHire AI
 
-## Description
-This is an advanced and interactive AI-powered mock interview platform designed to help job seekers practice and improve their interview skills. Built with Next.js, Tailwind CSS, and Gemini Api,PostgreSQL, Drizzle ORM, it provides users with a good interview experience to enhance their chances of landing their dream job.
+VocalHire is my final-year project for practicing job interviews out loud and improving through feedback.
 
 ## Features
-- AI-driven Interview: interview questions and feedback powered by AI.
-- Personalized Interview Experiences: Tailor interview sessions based on job roles and industries.
-- User Experience Level Questions: Questions are adjusted based on the user's experience level, ensuring relevance and appropriate difficulty.
-- Detailed Feedback and Insights: Receive detailed feedback on your performance, including strengths, areas for improvement, and actionable tips.
-- Question Bank: Access a wide range of interview questions across different domains and difficulty levels.
-- Overall Grade: Receive an overall grade for each interview session, providing a quick assessment of your performance.
-- Recent Interviews: Easily access and review your recent interview sessions directly from the home page.
 
-## Getting Started
-To get started with the AI-Powered Mock Interview Platform, follow these steps:
+- **Role-based mock interviews.** Gemini generates practice questions using your target role, skills, and years of experience.
+- **Voice practice.** Read or listen to each question, record your answer, and use the optional camera preview to check your framing.
+- **Interview feedback.** Review your transcript, score, and coaching for each question. The feedback page also shows a recent-score average and example responses.
+- **Practice history.** Open previous interviews from the dashboard to review answers or practice again.
+- **Question Bank.** Create and save technical, behavioral, or HR question sets.
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/codingkush/VocalHire-AI.git
-2. Navigate to the project directory:
-   ```bash
-   cd VocalHire-AI
+## What's new
 
-3. Install dependencies by running: `npm install` or `yarn install`
+- **Recent and best attempts.** Compare your latest feedback with the highest-scoring attempt for the same question. Skipped questions are marked **Unanswered**, and you can still read the example response.
+- **Behavioral practice.** The built-in set has four questions with spoken-style example responses and tips for answering from your own experience. New generated sets can follow a specific topic and use the context you give them.
+- **Calendar reminders.** Paste scheduling details or import an interview invite to plan a mock session. Add it to Google Calendar or download a calendar file.
+- **Guided tour.** Follow the walkthrough through Practice, the studio, Question Bank, and Guide.
+- **Dashboard and studio refresh.** Warm Studio themes, sticky navigation, loading cards, and subtle hover effects. The question and camera sit side by side on desktop.
 
-4. Start the Server `npm run dev` or `yarn dev`
-
-5. Access the Application: Open your browser and go to http://localhost:3000 to access the application.
-
-## Technologies Used
-- Next.js: A React framework for building server-side rendered and static web applications.
-- Gemini API: Provides an interface for accessing the AI interview functionalities.
-- PostgreSQL: A powerful, open-source object-relational database system.
-- Neon Serverless: A serverless deployment for PostgreSQL, offering scalability and ease of use.
-- Drizzle ORM: An ORM that makes database interactions simpler and more intuitive.
-
-## Usage
-To use the AI-Powered Mock Interview Platform, follow these guidelines:
-- Create an Account: Sign up to start your mock interview sessions.
-- Choose Interview Type: Select the type of interview (e.g., technical, behavioral) and job role
-- Start Interview: Begin your mock interview and respond to the AI-generated questions.
-- Receive Feedback: After completing the interview, get detailed feedback and insights to improve.
-- Review Recent Interviews: Access your most recent interviews directly from the home page for quick review and continued improvement.
-
-## Feedback
-
-If you have any feedback, please reach me at [mekushgupta@gmail.com](mailto:mekushgupta@gmail.com) or connect with me on [LinkedIn](https://www.linkedin.com/in/mekushgupta/).
-
+Built with Next.js, React, Tailwind CSS, Clerk, Gemini, Neon Postgres, and Drizzle ORM.
 
 ## Contributing
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
-1. Fork this repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them to your branch.
-4. Push your changes to your forked repository.
-5. Submit a pull request to the main repository.
 
+Anyone can contribute. If you find a bug or have an idea, [open a GitHub issue](https://github.com/codingkush/VocalHire-AI/issues/new) and describe what you noticed or what you would like to improve.
 
-## Support
-
-Show your support by 🌟 the project!!
+Built by [Kush Gupta](https://github.com/codingkush).

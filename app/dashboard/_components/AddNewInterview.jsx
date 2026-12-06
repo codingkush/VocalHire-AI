@@ -13,7 +13,7 @@
 // import { Input } from "@/components/ui/input";
 // import { Button } from "@/components/ui/button";
 // import { Textarea } from "@/components/ui/textarea";
-// import { chatSession } from "@/utils/GeminiAIModal";
+// import { generateInterviewContent } from "@/app/dashboard/generate";
 // import { LoaderCircle } from "lucide-react";
 // import { db } from "@/utils/db";
 // import { MockInterview } from "@/utils/schema";
@@ -89,7 +89,7 @@
 //         <h2 className=" text-lg text-center">+ Add New</h2>
 //       </div>
 //       <Dialog open={openDailog} onOpenChange={setOpenDialog}>
-//         <DialogContent className="max-w-2xl">
+//         <DialogContent className="vh-theme vh-dialog max-w-2xl">
 //           <DialogHeader>
 //             <DialogTitle className="text-2xl">
 //               Tell us more about your job interviwing
@@ -104,7 +104,7 @@
 //                     </h2>
 
 //                     <div className="mt-7 my-3">
-//                       <label className="text-black">Job Role/job Position</label>
+//                       <label className="vh-muted">Job Role/job Position</label>
 //                       <Input
 //                         className="mt-1"
 //                         placeholder="Ex. Full stack Developer"
@@ -113,7 +113,7 @@
 //                       />
 //                     </div>
 //                     <div className="my-5">
-//                       <label className="text-black">
+//                       <label className="vh-muted">
 //                         Job Description/ Tech stack (In Short)
 //                       </label>
 //                       <Textarea
@@ -124,7 +124,7 @@
 //                       />
 //                     </div>
 //                     <div className="my-5">
-//                       <label className="text-black">Years of Experience</label>
+//                       <label className="vh-muted">Years of Experience</label>
 //                       <Input
 //                         className="mt-1"
 //                         placeholder="Ex. 5"
@@ -168,6 +168,8 @@
 
 
 "use client";
+import { sampleAnswerInstructions } from "@/utils/interviewQuestions.mjs";
+import LoadingCards from "@/app/_components/LoadingCards";
 import React, { useState } from "react";
 import {
   Dialog,
@@ -180,9 +182,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from 'lucide-react';
 import { Textarea } from "@/components/ui/textarea";
-import { chatSession } from "@/utils/GeminiAIModal";
+import { generateInterviewContent } from "@/app/dashboard/generate";
 import { LoaderCircle } from "lucide-react";
-import { db } from "@/utils/db";
+import { createInterview } from "@/app/dashboard/data";
 import { MockInterview } from "@/utils/schema";
 import { v4 as uuidv4 } from "uuid";
 import { useUser } from "@clerk/nextjs";
@@ -194,12 +196,19 @@ const AddNewInterview = () => {
   const [jobPosition, setJobPosition] = useState("");
   const [jobDesc, setJobDesc] = useState("");
   const [jobExperience, setJobExperience] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const { user } = useUser();
   const router = useRouter();
 
+  function changeOpen(open) {
+    setOpenDialog(open);
+    if (!open) window.dispatchEvent(new Event("vh-interview-form-closed"));
+  }
+
   const onSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage("");
     setLoading(true);
     console.log(jobPosition, jobDesc, jobExperience);
 
@@ -207,15 +216,14 @@ const AddNewInterview = () => {
       Job Position: ${jobPosition},
       Job Description: ${jobDesc},
       Years of Experience: ${jobExperience}.
-      Based on this information, please provide 5 interview questions with answers in JSON format,
-      ensuring "Question" and "Answer" are fields in the JSON.
+      Return exactly 5 distinct interview questions as a valid JSON array. Each item must have "Question" and "Answer" string fields.
+      ${sampleAnswerInstructions}
     `;
 
     try {
       // Call Gemini AI
-      const result = await chatSession.sendMessage(inputPrompt);
-      const mockJsonResp = result.response
-        .text()
+      const result = await generateInterviewContent(inputPrompt);
+      const mockJsonResp = result
         .replace("```json", "")
         .replace("```", "")
         .trim();
@@ -223,9 +231,7 @@ const AddNewInterview = () => {
       console.log("AI Response:", mockJsonResp);
 
       // Store in database
-      const resp = await db
-        .insert(MockInterview)
-        .values({
+      const resp = await createInterview({
           mockId: uuidv4(),
           jsonMockResp: mockJsonResp,
           jobPosition: jobPosition,
@@ -233,17 +239,16 @@ const AddNewInterview = () => {
           jobExperience: jobExperience,
           createdBy: user?.primaryEmailAddress?.emailAddress,
           createdAt: moment().format("YYYY-MM-DD"),
-        })
-        .returning({ mockId: MockInterview.mockId });
+        });
 
       console.log("Inserted ID:", resp);
 
       if (resp?.[0]?.mockId) {
-        setOpenDialog(false);
+        changeOpen(false);
         router.push("/dashboard/interview/" + resp[0].mockId);
       }
     } catch (error) {
-      console.error("Error generating or saving mock interview:", error);
+      setErrorMessage("Could not prepare this interview. Your details are still here. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -251,47 +256,28 @@ const AddNewInterview = () => {
 
   return (
     <div>
-      <div
-        className="p-3 rounded-2xl cursor-pointer flex items-center justify-center transition-all duration-300 overflow-hidden"
-        onClick={() => setOpenDialog(true)}
-      >
-        {/* Light-mode gradient border (white interior) */}
-  <div className="w-full h-full rounded-2xl p-0.5 block dark:hidden gradient-border-light overflow-hidden">
-          <div className="rounded-2xl bg-white/60 flex items-center justify-center p-3 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_4px_20px_rgba(168,85,247,0.25)]">
-            <div className="flex flex-col items-center gap-1">
-              <PlusCircle className="w-8 h-8 text-[#ff5e62]" />
-              <h2 className="text-base font-semibold text-slate-900">Add New</h2>
-            </div>
-          </div>
-        </div>
+      <button type="button" className="vh-button" onClick={() => setOpenDialog(true)}><PlusCircle size={17} aria-hidden /> New interview</button>
 
-        {/* Dark-mode gradient border (transparent interior to reveal dark backdrop) */}
-  <div className="w-full h-full rounded-2xl p-0.5 hidden dark:block gradient-border-dark overflow-hidden">
-          <div className="rounded-2xl bg-transparent backdrop-blur-md flex items-center justify-center p-3 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_4px_20px_rgba(168,85,247,0.25)]">
-            <div className="flex flex-col items-center gap-1">
-              <PlusCircle className="w-8 h-8 text-[#a855f7]" />
-              <h2 className="text-base font-semibold text-white">Add New</h2>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className="max-w-2xl">
+      <Dialog open={openDialog} onOpenChange={changeOpen}>
+        <DialogContent className="vh-theme vh-dialog max-w-2xl" overlayClassName="vh-dialog-backdrop">
           <DialogHeader>
             <DialogTitle className="text-2xl">
               Tell us more about your job interview
             </DialogTitle>
 
-            <DialogDescription>
+            <DialogDescription asChild><div>
               <form onSubmit={onSubmit}>
-                <div className="my-3">
+                {errorMessage && <p role="alert" className="vh-muted">{errorMessage}</p>}
+                {loading && <LoadingCards label="Preparing your interview questions..." count={1} />}
+                <p className="vh-tour-form-tip">Try a role such as frontend developer, add skills like React, and enter your years of experience. Start Interview generates five questions. Choose Continue tour below to explore a saved session or the question bank.</p>
+                <div className="my-3" hidden={loading}>
                   <h2 className="mb-4">
                     Add details about your job position, description, and years of experience
                   </h2>
 
                   <div className="mt-7 my-3">
-                    <label className="text-black">Job Role / Position</label>
+                    <label className="vh-muted">Job Role / Position</label>
                     <Input
                       className="mt-1"
                       placeholder="Ex. Full Stack Developer"
@@ -302,7 +288,7 @@ const AddNewInterview = () => {
                   </div>
 
                   <div className="my-5">
-                    <label className="text-black">
+                    <label className="vh-muted">
                       Job Description / Tech Stack (In Short)
                     </label>
                     <Textarea
@@ -315,7 +301,7 @@ const AddNewInterview = () => {
                   </div>
 
                   <div className="my-5">
-                    <label className="text-black">Years of Experience</label>
+                    <label className="vh-muted">Years of Experience</label>
                     <Input
                       className="mt-1"
                       placeholder="Ex. 5"
@@ -332,9 +318,9 @@ const AddNewInterview = () => {
                   <Button
                     type="button"
                     variant="ghost"
-                    onClick={() => setOpenDialog(false)}
+                    onClick={() => changeOpen(false)}
                   >
-                    Cancel
+                    <span className="vh-normal-cancel">Cancel</span><span className="vh-tour-continue">Continue tour</span>
                   </Button>
 
                   <Button type="submit" disabled={loading}>
@@ -349,7 +335,7 @@ const AddNewInterview = () => {
                   </Button>
                 </div>
               </form>
-            </DialogDescription>
+            </div></DialogDescription>
           </DialogHeader>
         </DialogContent>
       </Dialog>

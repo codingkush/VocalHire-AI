@@ -1,4 +1,4 @@
-export default[
+const pricingPlans = [
     {
         link:'https://buy.stripe.com/test_9AQ4jI8fffk75igcMN',
         price:7.99,
@@ -11,4 +11,6 @@ export default[
         priceId:'price_1PUNZQSISOkj08jRFQkKuzXi',
         duration:'Yearly'
     }
-]
+];
+
+export default pricingPlans;

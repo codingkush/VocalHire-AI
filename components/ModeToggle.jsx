@@ -1,40 +1,42 @@
-"use client"
+﻿"use client";
 
-import * as React from "react"
-import { Moon, Sun } from "lucide-react"
-import { useTheme } from "next-themes"
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import styles from "./ModeToggle.module.css";
 
-import { Button } from "./ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+const options = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+];
 
 export function ModeToggle() {
-  const { setTheme } = useTheme()
+  const { theme, setTheme } = useTheme();
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger  asChild>
-        <Button variant="outline" size="icon">
-          <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setTheme("light")}>
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("dark")}>
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")}>
-          System
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
+    <Menu.Root modal={false}>
+      <Menu.Trigger className={styles.trigger} aria-label="Toggle theme">
+        <span className={styles.icons} aria-hidden="true">
+          <Sun className={styles.sun} size={17} />
+          <Moon className={styles.moon} size={17} />
+        </span>
+        <ChevronDown className={styles.chevron} size={13} aria-hidden="true" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content className={styles.menu + " vh-motion-menu"} align="end" sideOffset={8} collisionPadding={12}>
+          <Menu.Label className={styles.label}>Appearance</Menu.Label>
+          <Menu.RadioGroup value={theme ?? ""} onValueChange={setTheme}>
+            {options.map(({ value, label, icon: Icon }) => (
+              <Menu.RadioItem key={value} value={value} className={styles.option}>
+                <Icon size={17} aria-hidden="true" />
+                <span>{label}</span>
+                <Menu.ItemIndicator className={styles.indicator}><Check size={16} aria-hidden="true" /></Menu.ItemIndicator>
+              </Menu.RadioItem>
+            ))}
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
 }

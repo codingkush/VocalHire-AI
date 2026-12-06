@@ -1,242 +1,108 @@
-// "use client";
-// import { db } from "@/utils/db";
-// import { MockInterview } from "@/utils/schema";
-// import { eq } from "drizzle-orm";
-// import React, { useState } from "react";
-// import { useEffect } from "react";
-// import QuestionSection from "./_components/QuestionSection";
-// import RecordAnswerSection from "./_components/RecordAnswerSection";
-// import { Button } from "@/components/ui/button";
-// import Link from "next/link";
-
-// const StartInterview = ({ params }) => {
-//   const [interviewData, setInterviewData] = useState();
-//   const [mockInterviewQuestion, setMockInterviewQuestion] = useState();
-//   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
-//   useEffect(() => {
-//     GetInterviewDetails();
-//   }, []);
-
-//   const GetInterviewDetails = async () => {
-//     const result = await db
-//       .select()
-//       .from(MockInterview)
-//       .where(eq(MockInterview.mockId, params.interviewId));
-
-//     const jsonMockResp = JSON.parse(result[0].jsonMockResp);
-//     console.log(jsonMockResp);
-//     setMockInterviewQuestion(jsonMockResp);
-//     setInterviewData(result[0]);
-//   };
-
-//   return (
-//     <div>
-//       <div className="grid grid-cols-1 md:grid-cols-2 my-10">
-//         {/* Questin Section */}
-//         <QuestionSection
-//           mockInterviewQuestion={mockInterviewQuestion}
-//           activeQuestionIndex={activeQuestionIndex}
-//         />
-
-//         {/* Video/audio Recording */}
-//         <RecordAnswerSection
-//           mockInterviewQuestion={mockInterviewQuestion}
-//           activeQuestionIndex={activeQuestionIndex}
-//           interviewData={interviewData}
-//         />
-//       </div>
-//       <div className="flex gap-3 my-5 md:my-0 md:justify-end md:gap-6">
-//         {activeQuestionIndex > 0 && (
-//           <Button
-//             onClick={() => setActiveQuestionIndex(activeQuestionIndex - 1)}
-//           >
-//             Previous Question
-//           </Button>
-//         )}
-//         {activeQuestionIndex != mockInterviewQuestion?.length - 1 && (
-//           <Button
-//             onClick={() => setActiveQuestionIndex(activeQuestionIndex + 1)}
-//           >
-//             Next Question
-//           </Button>
-//         )}
-//         {activeQuestionIndex == mockInterviewQuestion?.length - 1 && (
-//           <Link
-//             href={"/dashboard/interview/" + interviewData?.mockId + "/feedback"}
-//           >
-//             <Button>End Interview</Button>
-//           </Link>
-//         )}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default StartInterview;
-
-
 "use client";
 
-import React, { useEffect, useState } from "react";
+import LoadingCards from "@/app/_components/LoadingCards";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { eq } from "drizzle-orm";
-
-import { db } from "@/utils/db";
-import { MockInterview } from "@/utils/schema";
-
-import QuestionSection from "./_components/QuestionSection";
+import { ArrowLeft, ArrowRight, AudioLines, Volume2 } from "lucide-react";
+import { getInterview } from "@/app/dashboard/data";
+import { ModeToggle } from "@/components/ModeToggle";
+import { parseInterviewQuestions } from "@/utils/interviewQuestions.mjs";
 import RecordAnswerSection from "./_components/RecordAnswerSection";
-import { Button } from "@/components/ui/button";
+import styles from "./studio.module.css";
 
-/* Safe parser:
-   - Accepts object/array (already parsed from DB json/jsonb)
-   - Handles strings that may be double-encoded or wrapped in ```json fences
-   - Tries to extract the main JSON block if logs/noise were saved around it
-*/
-function safeParseJson(raw) {
-  if (raw == null) return null;
-  if (typeof raw === "object") return raw; // already parsed (json/jsonb column)
-  if (typeof raw !== "string") return null;
-
-  let s = raw.trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```$/i, "")
-    .trim();
-
-  try {
-    const once = JSON.parse(s);
-    if (typeof once === "object") return once; // array/object—done
-    if (typeof once === "string") s = once.trim(); // unbox a nested JSON string
-  } catch (_) {
-    // fallthrough
-  }
-
-  const start = Math.min(
-    ...["{", "["].map((ch) => (s.indexOf(ch) === -1 ? Infinity : s.indexOf(ch)))
-  );
-  const end = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
-  if (start !== Infinity && end > start) s = s.slice(start, end + 1);
-
-  return JSON.parse(s); // final attempt (may throw)
-}
-
-// Normalize to an array in case shape is { questions: [...] }
-function normalizeQuestions(parsed) {
-  if (Array.isArray(parsed)) return parsed;
-  if (parsed && typeof parsed === "object" && Array.isArray(parsed.questions)) {
-    return parsed.questions;
-  }
-  return null;
-}
-
-const StartInterview = ({ params }) => {
-  const [interviewData, setInterviewData] = useState(null);
-  const [mockInterviewQuestion, setMockInterviewQuestion] = useState(null);
-  const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+export default function StartInterview({ params }) {
+  const interviewId = params.interviewId;
+  const [interview, setInterview] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [index, setIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let alive = true;
-
-    (async () => {
-      try {
-        setLoading(true);
-        setErr("");
-
-        const result = await db
-          .select()
-          .from(MockInterview)
-          .where(eq(MockInterview.mockId, params.interviewId));
-
-        if (!alive) return;
-
-        if (!result?.length) {
-          setErr("No interview found for this ID.");
-          return;
-        }
-
-        const raw = result[0].jsonMockResp;
-
-        let parsed;
-        try {
-          parsed = safeParseJson(raw);
-        } catch (e) {
-          console.error("❌ JSON parse error:", e);
-          console.log("Raw jsonMockResp:", raw);
-          setErr("Interview questions are malformed (JSON parse failed).");
-          return;
-        }
-
-        const questions = normalizeQuestions(parsed);
-        if (!questions || questions.length === 0) {
-          console.error("Parsed but invalid questions:", parsed);
-          setErr("Interview questions are missing or malformed.");
-          return;
-        }
-
-        setMockInterviewQuestion(questions);
-        setInterviewData(result[0]);
-        setActiveQuestionIndex(0);
-      } catch (e) {
-        console.error("GetInterviewDetails error:", e);
-        setErr("Failed to load interview data. Check console for details.");
-      } finally {
-        if (alive) setLoading(false);
+    let active = true;
+    setInterview(null);
+    setError("");
+    setIndex(0);
+    getInterview(interviewId).then(([result]) => {
+      if (!active) return;
+      if (!result) {
+        setError("This interview could not be found.");
+        return;
       }
-    })();
-
+      const items = parseInterviewQuestions(result.jsonMockResp);
+      if (!items.length) {
+        setError("This interview has no readable questions.");
+        return;
+      }
+      setQuestions(items);
+      setInterview(result);
+    }).catch(() => {
+      if (active) setError("Could not load this interview. Please try again.");
+    });
     return () => {
-      alive = false; // prevent state updates after unmount/route change
+      active = false;
+      window.speechSynthesis?.cancel();
     };
-  }, [params.interviewId]);
+  }, [interviewId, attempt]);
 
-  if (loading) return <div className="p-6">Loading interview…</div>;
-  if (err) return <div className="p-6 text-red-600">{err}</div>;
+  function moveQuestion(offset) {
+    window.speechSynthesis?.cancel();
+    setIndex(current => current + offset);
+  }
 
-  const total = mockInterviewQuestion?.length ?? 0;
-  const isLast = activeQuestionIndex === total - 1;
+  function readQuestion() {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(questions[index].Question));
+  }
+
+  const question = questions[index];
+  const last = index === questions.length - 1;
 
   return (
-    <div>
-      <div className="grid grid-cols-1 md:grid-cols-2 my-10">
-        {/* Question Section */}
-        <QuestionSection
-          mockInterviewQuestion={mockInterviewQuestion}
-          activeQuestionIndex={activeQuestionIndex}
-        />
+    <main className={`vh-theme ${styles.studio}`} aria-labelledby="studio-title" data-busy={busy || undefined}>
+      <header className={styles.header}>
+        <Link href="/dashboard" className={styles.quietButton}><ArrowLeft size={16} aria-hidden /> Dashboard</Link>
+        <ModeToggle />
+      </header>
+      <div className={styles.content}>
+        <div className={styles.title}>
+          <AudioLines size={24} aria-hidden />
+          <h1 id="studio-title" className="vh-title">Interview studio</h1>
+        </div>
+        {error && <div className={styles.notice}><p role="alert">{error}</p><button type="button" className={styles.quietButton} onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
+        {!error && !interview && <LoadingCards label="Opening the studio..." />}
+        {interview && (
+          <>
+            <div className={styles.progressLabel}><span>{interview.jobPosition}</span><span>Question {index + 1} of {questions.length}</span></div>
+            <progress className={styles.progress} aria-label="Interview progress" value={index + 1} max={questions.length} />
+            <div className={styles.columns}><div className={styles.questionColumn}>
+            <section data-tour="studio-question" className={styles.questionCard} aria-label="Current question">
+              <h2>{question.Question}</h2>
+              <button type="button" className={styles.quietButton} onClick={readQuestion} disabled={busy || (typeof window !== "undefined" && !window.speechSynthesis)}>
+                <Volume2 size={17} aria-hidden /> Read aloud
+              </button>
+            </section>
 
-        {/* Video/Audio Recording */}
-        <RecordAnswerSection
-          mockInterviewQuestion={mockInterviewQuestion}
-          activeQuestionIndex={activeQuestionIndex}
-          interviewData={interviewData}
-        />
+            <nav className={styles.navigation} aria-label="Interview questions">
+              <button type="button" className={styles.quietButton} onClick={() => moveQuestion(-1)} disabled={!index || busy}>
+                <ArrowLeft size={17} aria-hidden /> Previous
+              </button>
+              {last && !busy ? (
+                <Link className="vh-secondary" href={`/dashboard/interview/${interviewId}/feedback`}>View feedback <ArrowRight size={17} aria-hidden /></Link>
+              ) : (
+                <button type="button" className="vh-secondary" onClick={() => moveQuestion(1)} disabled={busy}>
+                  {last ? "View feedback" : "Next question"} <ArrowRight size={17} aria-hidden />
+                </button>
+              )}
+            </nav>
+            </div>
+            <RecordAnswerSection key={index} question={question} interviewId={interviewId} role={interview.jobPosition} experienceYears={interview.jobExperience} onBusyChange={setBusy} />
+            </div>
+          </>
+        )}
       </div>
-
-      {/* Navigation */}
-      <div className="flex gap-3 my-5 md:my-0 md:justify-end md:gap-6">
-        {activeQuestionIndex > 0 && (
-          <Button onClick={() => setActiveQuestionIndex((i) => i - 1)} className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#ff9966] text-white shadow-md hover:brightness-105 transition-all">
-            Previous Question
-          </Button>
-        )}
-
-        {!isLast && total > 0 && (
-          <Button onClick={() => setActiveQuestionIndex((i) => i + 1)} className="bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#ff9966] text-white shadow-md hover:brightness-105 transition-all">
-            Next Question
-          </Button>
-        )}
-
-        {isLast && (
-          <Link href={`/dashboard/interview/${interviewData?.mockId}/feedback`}>
-            <Button>End Interview</Button>
-          </Link>
-        )}
-      </div>
-    </div>
+    </main>
   );
-};
-
-export default StartInterview;
-
+}
